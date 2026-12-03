@@ -2,7 +2,7 @@
 
 The firmware (ESPHome, ESP32-S3 + MAX485) has a C++ lambda core with four main blocks and one supporting block. In the read-only versions (up to V41i) it is one YAML file and nothing in it writes to the pump: every transmission is a transport-level acknowledgement or the handshake answer. The blocks below describe that read path, which is the same in the write build.
 
-## Two files, one firmware (write build, V42)
+## Two files, one firmware (write build, V43)
 
 The write build is split into two YAML files that ESPHome combines into one firmware at compile time:
 

@@ -2,6 +2,15 @@
 
 Firmware history (the YAML will be published under `esphome/`).
 
+## V43 (3 December 2026, experimental, not published)
+
+- One change on top of V42, in the write package: the TOP-UP lock that stayed until restart after an `INCONCLUSIVE` result is now released by itself, but only when it is safe. All of this must hold: TOP-UP activity was actually seen for that pulse, the bus has been healthy for 60 seconds (no gate failure, drop, ambiguous or unknown page, session armed), at least 120 seconds have passed since the pulse, no write is in progress, and a fresh `0864` page that arrived after the bus recovered shows the TOP-UP flag off. Every gate failure is timestamped, so a failure that comes and goes between two one-second checks still restarts the 60 seconds.
+- If activity was never seen (no activity in 90 s, session lost, a failed send), the lock stays until the ESP is restarted. The status texts now say which case it is: `waiting for automatic release` or `restart required`.
+- Why: in the V42 TOP-UP test on 3 December 2026 the pump ran the TOP-UP for 28 minutes. About 6.5 minutes in, 106 gate failures came in a row (18:20:55 to 18:29:34), all on the outdoor unit page `0820`, each time with the same 5 extra bytes in front of the frame; the pump resent the page every 2 seconds until the pattern changed. The cause is not known and the bus timing is unchanged. The guard did what it should (no ACK, session kept), but the lock stayed until restart, and in the code it also refuses the other write requests while it is set.
+- Bus, handshake, ACK logic, write sequence and the write permission are unchanged. No entity is renamed.
+- Tested on the host with the real lambdas from the YAML (95 checks, 0 failed, including release only after seen activity, bus trouble, stale `0864`, a gate failure between two checks, and the two lock texts). On the pump from 3 December 2026, 20:57: start-up, handshake and 31 of 31 pages complete, no gate failure or drop in the first minutes.
+- Not yet seen on the pump: the automatic release itself. It needs a TOP-UP with a bus guard during it.
+
 ## V42 (3 December 2026, experimental, not published)
 
 - Built on `V41i-WRITE-IDLE5M-BETA1`. The bus, the handshake, the acknowledgements and the write sequence are unchanged, and so is the write permission (off after every restart, one change per unlock, 5 minute timer). No entity was renamed, so entity ids in Home Assistant stay the same.
@@ -11,7 +20,7 @@ Firmware history (the YAML will be published under `esphome/`).
 - Every status change also fires the Home Assistant event `esphome.thermia_write` with the status text in `status`. It needs "Allow the device to perform Home Assistant actions" in the ESPHome integration options and is not used by anything yet; without that permission nothing happens.
 - Tested on the host with a simulated UART and the real lambdas from the YAML (66 checks: element rule and hold, status texts, mismatch text, heat stop AV). On the pump from 3 December 2026, 12:24: start-up and handshake complete (31 of 31 pages, no gate failures), `Elementvatten giltigt` turns on 2 minutes after the hot water flags clear, room setpoint 20 to 22 and back and heating curve 30 to 32 and back, all four writes confirmed with the new status texts, no mismatch, and the Home Assistant event arrives.
 - Verified on the pump on 3 December 2026: hot water mode, heat stop AV and back, and one TOP-UP pulse. After the pulse (18:14:18) the pump reported activity 16 s later, `0864` word 1 went to `0006` (hot water and TOP-UP), `Elementvatten giltigt` turned off at once and the element values were held at 33/31 for 28 minutes while the tank rose from 48 to 62 °C. TOP-UP ended by itself at 18:42:06, `Elementvatten giltigt` turned on exactly 2 minutes later and the values were released at 29/27 and followed the pump. The 2 minute delay was enough in this test (one observation).
-- Known, not changed: about 6.5 minutes after the pulse the TOP-UP status changed to `TOP-UP INCONCLUSIVE / session or bus guard / no retry` and the TOP-UP lock stays until the ESP is restarted. The pump itself was not affected. Still not seen: the hold during a real defrost, and hot water on/off while charging.
+- Known in V42, changed in V43: about 6.5 minutes after the pulse the TOP-UP status changed to `TOP-UP INCONCLUSIVE / session or bus guard / no retry` and the TOP-UP lock stays until the ESP is restarted. The pump itself was not affected. Still not seen: the hold during a real defrost, and hot water on/off while charging.
 
 ## V41i-WRITE-IDLE5M-BETA1 (2 December 2026, experimental, not published)
 
