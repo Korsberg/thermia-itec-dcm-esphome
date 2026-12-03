@@ -1,6 +1,15 @@
 # Firmware building blocks
 
-The firmware (ESPHome, ESP32-S3 + MAX485) is one YAML file with a C++ lambda core. It has four main blocks and one supporting block. Nothing in it writes to the pump: every transmission is a transport-level acknowledgement or the handshake answer.
+The firmware (ESPHome, ESP32-S3 + MAX485) has a C++ lambda core with four main blocks and one supporting block. In the read-only versions (up to V41i) it is one YAML file and nothing in it writes to the pump: every transmission is a transport-level acknowledgement or the handshake answer. The blocks below describe that read path, which is the same in the write build.
+
+## Two files, one firmware (write build, V42)
+
+The write build is split into two YAML files that ESPHome combines into one firmware at compile time:
+
+- **Main file** (`thermia_itec`): the bus, the handshake, the read-only sensors and the write sequence in the UART code.
+- **Package file** (`thermia_write_controls`): the write entities (permission switch, target fields, buttons, hot water controls, status) and the state variables behind them.
+
+The main file pulls the package in with an `!include` line, so both files must be in the same folder. They share global variables and cannot be compiled separately, and the write function cannot be removed by deleting the package. The read-only firmware is the earlier V41i. The split only keeps the part that can change settings in a small file that is easy to review. Entity names are the same as before. The write function itself is described in [write-function.md](write-function.md).
 
 ```mermaid
 flowchart LR
