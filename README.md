@@ -102,7 +102,7 @@ The author's own build can also change a small, fixed set of heating and hot wat
 
 ![Home Assistant dashboard, write control](docs/images/write-control-dashboard.png)
 
-Verified on one installation only (64 confirmed writes, no mismatches, on the `V41i-WRITE-IDLE5M-BETA1` build). The current write build, V42, is split into a main file and a package file for the write entities, shows the setting and the old and new value in the write status (for example `CONFIRMED / Rumsbörvärde 22 -> 20 / ...`), and has been re-tested on the pump for room setpoint and heating curve so far, see the [changelog](CHANGELOG.md). Full description, protections and limits: [docs/write-function.md](docs/write-function.md). Use at your own risk.
+Verified on one installation only (64 confirmed writes, no mismatches, on the `V41i-WRITE-IDLE5M-BETA1` build). The current write build, V43 (V42 plus a safer release of the TOP-UP lock), is split into a main file and a package file for the write entities, shows the setting and the old and new value in the write status (for example `CONFIRMED / Rumsbörvärde 22 -> 20 / ...`), and has been re-tested on the pump for room setpoint and heating curve so far, see the [changelog](CHANGELOG.md). Full description, protections and limits: [docs/write-function.md](docs/write-function.md). Use at your own risk.
 
 There is also an **ESP32 Systemstatus** view (memory, chip, network, bus and gateway state) built from the ESPHome debug component and a few extra template sensors.
 
