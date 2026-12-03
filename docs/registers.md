@@ -21,7 +21,7 @@ The ten runtime pages are sent in a ring, a full cycle about every 21 s. See [pr
 | 2 | Return temperature (returledning) | verified |
 | 3 | Hot water, top | verified |
 | 4 | Hot water, middle (value 48 seen) | candidate |
-| 9 | Tank | verified |
+| 9 | Tank (the TANK row on DRIFTDATA). Checked against the display on 3 December 2026: display `TANK 22 (26)`, word 9 = 22. It follows the return temperature during heating and lags during hot water charging, so it behaves like a buffer (system) tank, but the display only calls it TANK | verified |
 | 10 | Outdoor temperature | verified |
 | 11 | Unknown (divided by 10) | unknown |
 | 13, 14 | Immersion heater status (`07DD` mask 0x80, `07DE` masks 0x10 and 0x08), from a forum report | candidate (never seen active) |
@@ -67,7 +67,7 @@ The ten runtime pages are sent in a ring, a full cycle about every 21 s. See [pr
 | Word | Meaning | Status |
 |---|---|---|
 | 0 | Heat demand in degree-minutes (sign inverted) | verified |
-| 1, 2 | Setpoint in brackets after TANK on DRIFTDATA (for example "TANK 26 (29)"); both 29 at the same time | likely (one reading) |
+| 1, 2 | Setpoint in brackets after TANK on DRIFTDATA (for example "TANK 26 (29)", and "TANK 22 (26)" on 3 December 2026); both words had the same value both times, so the two cannot be told apart yet | likely (two readings) |
 | 3, 4 | Always equal (41 and 42 in 3636 samples, 27 to 28 November). Probably a desired temperature; not confirmed | candidate |
 | 9 | Weighted hot water temperature: 45 to 58 in 3636 samples, always between hot water middle and top (`07D0` words 4 and 3) | candidate |
 | 16 to 22 | Pump clock | verified |
