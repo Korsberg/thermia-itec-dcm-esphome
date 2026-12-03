@@ -96,6 +96,14 @@ The flow card shows the heat pump, tank level, heating and hot water states, and
 
 [Watch the flow card video](docs/images/flow-card.mov)
 
+### Write mode (experimental, not published)
+
+The author's own build can also change a small, fixed set of heating and hot water settings from Home Assistant: heating curve, min/max supply, curve corrections, heat stop (including AV), setback, room factor, room setpoint, hot water on/off and mode, and one TOP-UP pulse. It is heavily guarded: permission is off after every restart and expires after 5 minutes, one setting at a time, a fresh read of the pump's current value first, the value sent exactly once, and a change only counts as done when the pump itself republishes exactly that value. No retries.
+
+![Home Assistant dashboard, write control](docs/images/write-control-dashboard.png)
+
+Verified on one installation only (64 confirmed writes, no mismatches). Full description, protections and limits: [docs/write-function.md](docs/write-function.md). Use at your own risk.
+
 There is also an **ESP32 Systemstatus** view (memory, chip, network, bus and gateway state) built from the ESPHome debug component and a few extra template sensors.
 
 Tip: if you rename entities, rename them in Home Assistant, not in the firmware. A new name in the firmware creates a new entity and leaves the old one orphaned.
