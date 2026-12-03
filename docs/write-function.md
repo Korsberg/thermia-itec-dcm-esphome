@@ -65,7 +65,7 @@ Between 30 November and 3 December 2026 the build ran continuously on the pump (
 
 ## Not verified
 
-- A TOP-UP pulse was sent once. The firmware only observes the pump's reaction for timing; it does not claim a full hot water charge.
+- A TOP-UP pulse was sent once (3 December 2026). The pump started within 16 s and ended the TOP-UP by itself after 28 minutes. The firmware only observes the pump's reaction for timing; it does not claim a full hot water charge. The status turned to `TOP-UP INCONCLUSIVE` after about 6.5 minutes, while the pump was still running, and the lock stays until the ESP is restarted.
 - Other pump models, other display firmware versions and installations with a different circuit setup are untested.
 - There is no authentication beyond Home Assistant itself. Anyone who can use the switch and the target fields in Home Assistant can change these settings. Limit access to that dashboard.
 - Long-term effects of changing settings automatically (for example price-controlled heating curves) are untested.

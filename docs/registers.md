@@ -82,7 +82,7 @@ Word 1 (status bits):
 |---|---|---|
 | 0 | Heating active (building) | verified (live) |
 | 1 | Hot water active | verified (live) |
-| 2 | Hot water top-up (legionella) | never seen set |
+| 2 | TOP-UP (hot water top-up). Set together with bit 1 (word 1 = `0006`, word 2 = `0001`) from 18:14:36 to 18:42:06 on 3 December 2026 after a TOP-UP pulse; the tank went from 48 to 62 °C. A normal charge on 27 November did not set it | verified (one TOP-UP) |
 | 3 | Pool heating | never seen set |
 | 4 | **Defrost during heating** (the profile calls it defrost using building heat) | verified (four defrosts) |
 | 5 | **Defrost during hot water charging** (the profile calls it defrost using hot water heat; the heat was taken from the heating side, see [defrost.md](defrost.md)) | verified (one defrost, 28 November) |
