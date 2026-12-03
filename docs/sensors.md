@@ -35,7 +35,7 @@ Observation window for "seen": 23 to 28 November 2026 (about five days of histor
 | `07E4` word 0 flag | `07E4` word 0 | active also in standby |
 | Defrost, earliest signal | `0864` word 0 (value 3) | seen in the defrosts, 0 to 22 s before bit 4 of word 1 (timing varies); bits not decoded |
 | `0864` word 2 bit 3, `07E4` word 16 change | `0864` word 2, `07E4` word 16 | seen at the start of two of four defrosts; `07E4` word 16 changed in the first |
-| System EQ / OPTIMUM / ZONER | `0546` words 0 to 2 | EQ and OPTIMUM on, ZONER off |
+| System EQ / OPTIMUM / ZONER | `0546` words 0 to 2 | EQ and OPTIMUM on, ZONER off; the word mapping is a guess and not verified (see registers.md) |
 | Immersion heater 1 / 2 / 3 | `07DD` bit 7, `07DE` bits 4 and 3 | taken from a forum report; never seen active |
 
 ### Never seen set

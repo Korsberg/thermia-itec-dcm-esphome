@@ -21,7 +21,7 @@ The ten runtime pages are sent in a ring, a full cycle about every 21 s. See [pr
 | 2 | Return temperature (returledning) | verified |
 | 3 | Hot water, top | verified |
 | 4 | Hot water, middle (value 48 seen) | candidate |
-| 9 | Tank (the TANK row on DRIFTDATA). Checked against the display on 3 December 2026: display `TANK 22 (26)`, word 9 = 22. It follows the return temperature during heating and lags during hot water charging, so it behaves like a buffer (system) tank, but the display only calls it TANK | verified |
+| 9 | Tank (the TANK row on DRIFTDATA). Checked against the display on 3 December 2026: display `TANK 22 (26)`, word 9 = 22. It follows the return temperature during heating and lags during hot water charging, so it behaves like a buffer (system) tank, but the display only calls it TANK. The Total EQ indoor unit has a built-in 60 litre volume vessel, which is the likely source (not proven) | verified |
 | 10 | Outdoor temperature | verified |
 | 11 | Unknown (divided by 10) | unknown |
 | 13, 14 | Immersion heater status (`07DD` mask 0x80, `07DE` masks 0x10 and 0x08), from a forum report | candidate (never seen active) |
@@ -145,7 +145,11 @@ The display's AVFROSTNING menu shows the same counters (`857`, `7.3 h`, `38.3 h`
 | OPTIMUM flows, charge temperatures, circulation | `0492` to `049C` | matched |
 | AVFROSTNING (service): KOMPR. STOPP, ENERGIPRIO.VV | `047E`, `047F` | read only; both 0 on my pump, the display shows an on/off symbol for both; not changed |
 
-Unknown settings words: `03F1` = 40, `03F2` = 30, `03F5` = 2 on the `03E8` page; `0458` = 20 and `045B` = 6 on the TILLSATS page; a second block starting at `03FC` looks like another heating circuit; EQ / OPTIMUM / ZONER flags are in `0546`.
+Unknown settings words: `03F1` = 40, `03F2` = 30, `03F5` = 2 on the `03E8` page; `0458` = 20 and `045B` = 6 on the TILLSATS page; a second block starting at `03FC` looks like another heating circuit; EQ / OPTIMUM / ZONER flags are in `0546` (see below).
+
+**System page `0546` (20 words, read only).** Raw values on my pump (Total EQ indoor unit, heating, mode Auto): words 0 and 1 = 1, words 2 and 3 = 0, word 4 = 2, word 9 = 1, word 13 = 1, all other words 0. Word 13 is the operating mode in the other open projects (0 Off, 1 Auto, 2 Compressor, 3 Auxiliary heater, 4 Hot water) and 1 = Auto matches the pump. Which of words 0 to 3 are EQ, OPTIMUM and ZONER is not verified, and words 4 and 9 are unknown. The Thermia datasheet says a Total EQ indoor unit has an extra circulation pump, so EQ = on is plausible. A settings change on the display is needed to map the rest.
+
+**Buffer tank.** The Thermia datasheet lists a 60 litre volume vessel and a separate 12 litre expansion vessel in the Total EQ indoor unit. The TANK row (`07D0` word 9) is therefore most likely the built-in 60 litre vessel; this is not proven. Page `0532` word 4 is 0, which another project reads as "external buffer tank not configured", and page `04BA` (words 10 and 11 = 30 and 1) looks like the settings for an external buffer tank, left at defaults. Both fit an indoor unit with no external tank. Neither is verified on the display.
 
 ## Alarms, calendar and concrete drying (read-only)
 
