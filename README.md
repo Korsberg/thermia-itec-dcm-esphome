@@ -1,8 +1,8 @@
-# Thermia iTec XT10: read-only DCM gateway emulation with ESPHome
+# Thermia iTec XT10: DCM gateway emulation with ESPHome
 
 [![Donate with PayPal](https://img.shields.io/badge/Donate-PayPal-00457C?style=for-the-badge&logo=paypal&logoColor=white)](https://www.paypal.me/peterssm)
 
-A read-only emulation of the Thermia online gateway (DCM) for the **Thermia iTec XT10** air/water heat pump, running on an **ESP32-S3** with an RS485 transceiver and **ESPHome**. It lets Home Assistant read the heat pump's runtime values and menu settings locally, without the cloud and without writing anything to the pump.
+An emulation of the Thermia online gateway (DCM) for the **Thermia iTec XT10** air/water heat pump, running on an **ESP32-S3** with an RS485 transceiver and **ESPHome**. It lets Home Assistant read the heat pump's runtime values and menu settings locally, without the cloud. The published firmware is read-only and never writes anything to the pump; an experimental, guarded write mode is described separately in [docs/write-function.md](docs/write-function.md).
 
 > **Status: work in progress.** The ESP answers the pump's gateway handshake automatically after every pump start and then reads the pump continuously. Most sensors are verified against the pump display, and most settings were verified by changing the value on the display one step and watching which register moved. The rest are marked as candidates, see [docs/sensors.md](docs/sensors.md). The handshake code is not published yet.
 
@@ -95,6 +95,14 @@ The flow card shows the heat pump, tank level, heating and hot water states, and
 ![Home Assistant dashboard, flow card](docs/images/dashboard-flow-card.png)
 
 [Watch the flow card video](docs/images/flow-card.mov)
+
+### Write mode (experimental, not published)
+
+The author's own build can also change a small, fixed set of heating and hot water settings from Home Assistant: heating curve, min/max supply, curve corrections, heat stop (including AV), setback, room factor, room setpoint, hot water on/off and mode, and one TOP-UP pulse. It is heavily guarded: permission is off after every restart and expires after 5 minutes, one setting at a time, a fresh read of the pump's current value first, the value sent exactly once, and a change only counts as done when the pump itself republishes exactly that value. No retries.
+
+![Home Assistant dashboard, write control](docs/images/write-control-dashboard.png)
+
+Verified on one installation only (64 confirmed writes, no mismatches). Full description, protections and limits: [docs/write-function.md](docs/write-function.md). Use at your own risk.
 
 There is also an **ESP32 Systemstatus** view (memory, chip, network, bus and gateway state) built from the ESPHome debug component and a few extra template sensors.
 
