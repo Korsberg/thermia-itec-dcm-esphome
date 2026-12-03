@@ -50,7 +50,11 @@ Entity names are in English in the firmware and Swedish on the dashboard. All wr
 | `sensor` Room Setpoint Write Status, Write Last Denial, Top-Up Lock Status | Transaction state, the last refused request and the TOP-UP lock. |
 | `sensor` Firmware Version | Shows the running build, for example `V41i-WRITE-IDLE5M-BETA1`. |
 
+From V42 the status text names the setting and the values, for example `CONFIRMED / Rumsbörvärde 22 -> 20 / controller republished exact desired page`, and every status change also fires the Home Assistant event `esphome.thermia_write` (field `status`). The event needs "Allow the device to perform Home Assistant actions" in the ESPHome integration options; the dashboard does not depend on it. See the [changelog](../CHANGELOG.md).
+
 ## What was verified
+
+The numbers below are from the `V41i-WRITE-IDLE5M-BETA1` build. V42 (same write sequence) has been re-tested on the pump for room setpoint and heating curve so far, see the [changelog](../CHANGELOG.md).
 
 Between 30 November and 3 December 2026 the build ran continuously on the pump (with six over-the-air updates in between):
 

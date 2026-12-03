@@ -2,6 +2,16 @@
 
 Firmware history (the YAML will be published under `esphome/`).
 
+## V42 (3 December 2026, experimental, not published)
+
+- Built on `V41i-WRITE-IDLE5M-BETA1`. The bus, the handshake, the acknowledgements and the write sequence are unchanged, and so is the write permission (off after every restart, one change per unlock, 5 minute timer). No entity was renamed, so entity ids in Home Assistant stay the same.
+- New binary sensor `Thermia Elementvatten giltigt` (radiator water valid). `Thermia Element framledning` / `Thermia Element retur` now follow the same rule as the Home Assistant template: they update whenever no hot water, no TOP-UP and no defrost is active (also when the pump is idle), valid after 2 minutes. While not valid they keep the last value. If the defrost state (`0820`) is missing or older than 5 minutes the water is treated as not valid. This replaces the known limitation of v41i, where the values froze at rest.
+- The write status now names the setting and the values: `QUEUED / <setting> / target <value> / fresh page required`, then `CURRENT PAGE ACKED / <setting> <old> -> <new> / ...`, and finally `CONFIRMED / <setting> <old> -> <new> / ...`. The old value comes from the page the pump just sent and is only shown after that page was acknowledged. `MISMATCH` also shows the value the pump returned. The status word still comes first.
+- The heat stop target and number show unknown when the heat stop is off (AV) instead of 40 °C. The room setpoint (`03F4`) is read every 5 seconds (was 30).
+- Every status change also fires the Home Assistant event `esphome.thermia_write` with the status text in `status`. It needs "Allow the device to perform Home Assistant actions" in the ESPHome integration options and is not used by anything yet; without that permission nothing happens.
+- Tested on the host with a simulated UART and the real lambdas from the YAML (66 checks: element rule and hold, status texts, mismatch text, heat stop AV). On the pump from 3 December 2026, 12:24: start-up and handshake complete (31 of 31 pages, no gate failures), `Elementvatten giltigt` turns on 2 minutes after the hot water flags clear, room setpoint 20 to 22 and back and heating curve 30 to 32 and back, all four writes confirmed with the new status texts, no mismatch, and the Home Assistant event arrives.
+- Not yet verified on the pump with this version: hot water mode and on/off, heat stop AV and back, and how the element values behave during a real hot water charge and defrost (the 2 minute delay may be too short: after a TOP-UP the supply sensor was seen warm for more than 5 minutes).
+
 ## V41i-WRITE-IDLE5M-BETA1 (2 December 2026, experimental, not published)
 
 - V41i plus an optional guarded write function for a fixed set of heating and hot water settings, see [docs/write-function.md](docs/write-function.md). The write permission is off after every restart and expires after 5 minutes.
