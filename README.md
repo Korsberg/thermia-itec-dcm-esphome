@@ -82,7 +82,7 @@ Connect to the pump's gateway (DCM) RS485 port. Do not connect while the pump is
 - The pump sends its gateway challenge only when the pump itself starts. After flashing or rebooting the ESP, the pump has to be restarted to start a new session. A pump restart while the ESP is off or not armed is lost.
 - Restarting the pump resets the degree-minutes and stops the compressor. Plan firmware updates for a moment when no heating or hot water cycle is running.
 - ESPHome allows one API client at a time, so stop any log script before flashing.
-- If the session with the pump stops (for example after 5 failed gate checks in a row), the ESP has to be restarted and then the pump restarted again to re-establish it. Since v40c there is no automatic reboot. See [docs/troubleshooting.md](docs/troubleshooting.md).
+- If the session with the pump stops (for example after a power loss on the ESP or the bus), the ESP has to be restarted and then the pump restarted again to re-establish it. Since v40c there is no automatic reboot, and since v41f a run of failed gate checks no longer stops the session by itself. See [docs/troubleshooting.md](docs/troubleshooting.md).
 
 ## Home Assistant
 
@@ -102,7 +102,7 @@ The author's own build can also change a small, fixed set of heating and hot wat
 
 ![Home Assistant dashboard, write control](docs/images/write-control-dashboard.png)
 
-Verified on one installation only (64 confirmed writes, no mismatches). Full description, protections and limits: [docs/write-function.md](docs/write-function.md). Use at your own risk.
+Verified on one installation only (64 confirmed writes, no mismatches, on the `V41i-WRITE-IDLE5M-BETA1` build). The current write build, V42, is split into a main file and a package file for the write entities, shows the setting and the old and new value in the write status (for example `CONFIRMED / Rumsbörvärde 22 -> 20 / ...`), and has been re-tested on the pump for room setpoint and heating curve so far, see the [changelog](CHANGELOG.md). Full description, protections and limits: [docs/write-function.md](docs/write-function.md). Use at your own risk.
 
 There is also an **ESP32 Systemstatus** view (memory, chip, network, bus and gateway state) built from the ESPHome debug component and a few extra template sensors.
 
