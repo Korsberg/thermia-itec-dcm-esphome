@@ -80,3 +80,19 @@ These come from the firmware and the ESPHome debug component and are not read fr
 | Bus and gateway | bus OK, gateway armed, time since last frame, frames seen since start, resync share, configuration pages ACKed, runtime ACKs, mailbox replies, alarm page reads, unknown pages, RX resynchronisations, dropped frames, gate failures in a row (v41g), known extra frames seen (v41g) |
 
 The `OBSERVE_V22` line in the event log (every 30 s) carries the same memory values as `heap_free`, `heap_min` and `heap_block` from v41g.
+
+## Added in v41h, v41i and the write build
+
+| Sensor | Meaning | Status |
+|---|---|---|
+| Avfrostning pågår (alla) | Any defrost: `0864` word 1 bit 4 or 5, or `0820` word 15 bit 2 | verified |
+| Ren värmedrift | Heating active, no hot water, no defrost, held 2 minutes: the pump water then goes to the radiators | verified |
+| Element framledning / retur | `07D0` words 0 and 2 (whole °C) while the circuit is pure heating, otherwise the last value | verified; freezes at rest, see the [changelog](../CHANGELOG.md) |
+| Kompressorstarter idag | Rising edges of `0820` word 15 bit 9 since midnight | derived |
+| Pumpen startade senast | Time of the last pump start seen on the bus | derived |
+| Skapa rapport + Rapport 1 to 3 | Button and text sensors with a compact diagnostic report | diagnostics |
+| Firmware Version | Name of the running build | diagnostics |
+| Heat Stop Display 03E8 | `03E8` word 6 as text, `AV` for the off value | verified |
+| Installation Display / HUB Version | `0864` word 3 and `07D0` word 12 shown as a version | candidates |
+
+The write entities are described in [write-function.md](write-function.md).

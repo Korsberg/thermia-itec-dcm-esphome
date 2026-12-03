@@ -129,7 +129,7 @@ The display's AVFROSTNING menu shows the same counters (`857`, `7.3 h`, `38.3 h`
 
 | Display menu / value | Register | How verified |
 |---|---|---|
-| Heating curve (KURVA), MIN BÖR, MAX BÖR, KURVA +5 / 0 / -5, VÄRMESTOPP, SÄNKNINGSTEMP, RUM FAKTOR | `03E8` to `03F0`, in menu order | matched to display values |
+| Heating curve (KURVA), MIN BÖR, MAX BÖR, KURVA +5 / 0 / -5, VÄRMESTOPP, SÄNKNINGSTEMP, RUM FAKTOR | `03E8` to `03F0`, in menu order | matched to display values; all changed through the write mode, see [write-function.md](write-function.md). VÄRMESTOPP **AV** (off) is the raw value 41 (`0x0029`), not a temperature |
 | Room setpoint | `03F4` (whole degrees C) | changed |
 | HÖG EFFEKT (on/off) | `03F3` (0/1) | changed |
 | Operating mode (off, auto, compressor, additional heat, hot water) | `0553` | matched |

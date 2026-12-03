@@ -2,6 +2,25 @@
 
 Firmware history (the YAML will be published under `esphome/`).
 
+## V41i-WRITE-IDLE5M-BETA1 (2 December 2026, experimental, not published)
+
+- V41i plus an optional guarded write function for a fixed set of heating and hot water settings, see [docs/write-function.md](docs/write-function.md). The write permission is off after every restart and expires after 5 minutes.
+- New read-only entities: `Thermia Firmware Version`, `Thermia Heat Stop Display 03E8` (shows `AV` when the heat stop is off), and two candidates for the installation versions (`0867` display, `07DC` hub).
+- The heat stop temperature sensor no longer reports the off value as a temperature. The hot water mode text for value 2 is now `BORTA` (was `SUPER-EKO`). The derived `Info utedel SATT TEMP` candidate no longer forces 0 when the compressor is stopped, it follows `0820` word 7.
+- On the pump from 30 November 2026 (with several updates): 64 confirmed writes, no mismatches, no aborted transactions.
+
+## v41i (28 November 2026, candidate, not published)
+
+- v41h plus the radiator circuit: binary sensor `Thermia Ren varmedrift` (heating active, no hot water, no defrost, held for 2 minutes) and the sensors `Thermia Element framledning` / `Thermia Element retur`.
+- Known limitation: the two element sensors keep their last value and freeze while the pump serves hot water or defrost, and are empty after a restart. In Home Assistant a template that only updates while the circuit is pure heating works better, see `homeassistant/`.
+- The report line says `V41i`.
+
+## v41h (28 November 2026, candidate, not published)
+
+- v41g plus presentation and diagnostics: `Thermia Avfrostning pågår (alla)` (any defrost), `Thermia Kompressorstarter idag`, `Thermia Pumpen startade senast`, and the log lines `BUS_SILENT` / `BUS_RESUMED`.
+- A "Skapa rapport" (create report) button with three text sensors that print a compact, paste-able diagnostic report (issue #15).
+- No change to the bus behaviour or to what is sent.
+
 ## v41g (28 November 2026, candidate, not published)
 
 - v41f plus observation only, no change to the bus behaviour and no TX change. New Home Assistant entities: binary sensor `Utedel i drift (0820 b9)` (outdoor unit running, `0820` word 15 bit 9), sensor `Varmvatten viktad (kandidat)` (`0848` word 9), and the two diagnostics `DCM gate failures in a row` and `DCM known extra frames seen`.

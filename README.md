@@ -20,7 +20,7 @@ New here? Start with [How it works, in plain words](docs/how-it-works.md).
 
 ## What it does not do
 
-- **No writes.** The ESP never changes a pump parameter. There are no setpoint sliders or room sensor writes, by design. Writing blind to a working heat pump can do real damage.
+- **No writes in the published firmware.** The ESP never changes a pump parameter and there are no setpoint sliders, by design: writing blind to a working heat pump can do real damage. An experimental, heavily guarded write mode exists in the author's own build and is described in [docs/write-function.md](docs/write-function.md). It is not published.
 - No cloud, no account, no vendor app.
 
 ## Hardware
@@ -112,6 +112,7 @@ The dashboard YAML, the flow card and the status view will be added under `homea
 | [docs/registers.md](docs/registers.md) | Pages and words: what each register holds and how it was verified |
 | [docs/sensors.md](docs/sensors.md) | Sensor list with status (verified / candidate / unknown) |
 | [docs/defrost.md](docs/defrost.md) | The first captured defrost, with timestamps and words |
+| [docs/write-function.md](docs/write-function.md) | The experimental, guarded write mode: what can be changed, the protections, what was verified |
 | [docs/alarms.md](docs/alarms.md) | Active alarm (`085F`), the alarm history (`0884`) compared with the display, and what is still unknown |
 | [docs/FLOW_DIAGRAMS.md](docs/FLOW_DIAGRAMS.md) | Diagrams of the gateway: startup, session, runtime pages, receive gate, the alarm request and the status sensor |
 | [docs/troubleshooting.md](docs/troubleshooting.md) | Resync, gate failures, lost sessions, what to do |
@@ -122,7 +123,7 @@ The dashboard YAML, the flow card and the status view will be added under `homea
 - Publish the ESPHome YAML (without secrets) and the Home Assistant dashboard under `esphome/` and `homeassistant/`.
 - Shorter sensor names with a substitution for device name and friendly name, so several pump models can be supported.
 - Decode the remaining unknown words and flags (see [docs/sensors.md](docs/sensors.md)).
-- Research towards writing to the pump (nothing is sent today). Nobody has published a confirmed write yet: a direct master write was reported as acknowledged but ignored, and gateway acknowledgements are transport-level only. If it becomes possible: a single harmless, reversible parameter first, with the owner present, read-back from the next configuration page, and an immediate revert on any deviation. No guessed frames.
+- Publishing the write mode. It works on one installation (see [docs/write-function.md](docs/write-function.md)); it needs more installations and review before it is released. Earlier reports of a direct master write were acknowledged but ignored, and gateway acknowledgements alone are transport-level only; the write mode uses the pump's own page exchange and requires the pump to republish the exact value.
 
 ## Safety
 

@@ -1,0 +1,67 @@
+# Write function (experimental)
+
+> **Status: experimental, one installation, one pump.** Everything here was verified on a single Thermia iTec XT10 (display firmware CM930 2.4.0). The write build is **not published** (the firmware YAML and the handshake code are still unpublished, see the [README](../README.md)). This page describes what it does and how it protects the pump, so the result can be compared and discussed. It is not a how-to. Writing settings to a heat pump can change how it heats and can cause damage or extra cost if misused. Use of any such feature is entirely at your own risk.
+
+Until v41i the gateway was strictly read-only. The write build (`V41i-WRITE-IDLE5M-BETA1`) adds a guarded way to change a small, fixed set of menu settings from Home Assistant. It uses the same path the pump already uses for the real online gateway: the ESP does not push a value on its own, it hands the pump the changed settings page when the pump asks for it, and then checks what the pump reports back.
+
+![Home Assistant, write control tab](images/write-control-dashboard.png)
+
+*The write control tab in Home Assistant. The write permission switch is off, so every target field is locked. The status panel shows the last write: `CONFIRMED / controller republished exact desired page`.*
+
+## What can be changed
+
+| Group | Settings | Allowed range |
+|---|---|---|
+| Heating curve | KURVA | 22 to 56 |
+| | MIN BÖR / MAX BÖR | 10 to 50 / 40 to 85 (min may never exceed max) |
+| | KURVA +5 / 0 / -5 | -5 to +5 each |
+| Other heating | VÄRMESTOPP | 0 to 40 °C, and **AV** (off) through a separate button |
+| | SÄNKNINGSTEMP | 10 to 30 |
+| | RUM FAKTOR | 0 to 4 |
+| | Room setpoint | 15 to 25 °C |
+| Hot water | Hot water on / off | 0 / 1 |
+| | Hot water mode | KOMFORT, EKO, BORTA |
+| | TOP-UP | one start pulse |
+
+Nothing else can be written. Registers not in this table (alarms, calendar, service menus, additional heat, defrost settings) are never touched. Ranges are enforced in the firmware, not only in the Home Assistant sliders.
+
+## How the protection works
+
+1. **Permission is off by default.** The permission switch is off after every ESP restart and is never restored. It turns itself off 5 minutes after it was switched on, after every finished change, and as soon as any guard fails.
+2. **One setting at a time.** A change is a single transaction for a single field. A second request while one is running is refused.
+3. **Session guards.** Nothing is sent unless the session with the pump is armed and healthy: no dropped or ambiguous frames, no failed gate checks, no unknown page, and a valid frame heard within the last 2 seconds. If that stops being true during a transaction the transaction is aborted before any value is sent.
+4. **Fresh baseline first.** The ESP first asks the pump for the *current* settings page and only continues if the value it reads is inside the allowed range for that field. If the pump already holds the target value, nothing is sent.
+5. **Exactly one value transmission.** The changed page is sent once. There is no automatic retry.
+6. **Confirmation from the pump.** The change counts as done only when the pump itself republishes the complete page with exactly the requested value. A mismatch is reported (`READBACK_MISMATCH`), is never retried, and is meant to be checked on the pump display.
+7. **Hot water TOP-UP** is only allowed when TOP-UP is not already active and the hot water status is fresh. After one pulse the control is locked until the pump's own activity ends or the 90 s observation window has passed.
+8. **Everything is logged** with a status text in Home Assistant (`QUEUED`, `CURRENT PAGE ACKED`, `WAITING`, `CONFIRMED`, `ABORTED`, `MISMATCH`, `DENIED`) and a separate "last denied request" text.
+
+## Home Assistant entities
+
+Entity names are in English in the firmware and Swedish on the dashboard. All write entities are created in addition to the normal read-only sensors, which keep their names.
+
+| Entity | Purpose |
+|---|---|
+| `switch` Enable Room Setpoint Write | The permission switch (one transaction, 5 min limit). Despite its name it gates every write. |
+| `number` ... Write Target (ten of them) | One target field per setting, limited to the ranges above. Shown locked in the dashboard while the permission is off. |
+| `button` Heat Stop Write AV | Sets VÄRMESTOPP to AV. |
+| `switch` Hot Water Enabled Write, `select` Hot Water Mode Write | Hot water on/off and mode. |
+| `button` Hot Water Start Top-Up Beta | One TOP-UP pulse. |
+| `sensor` Room Setpoint Write Status, Write Last Denial, Top-Up Lock Status | Transaction state, the last refused request and the TOP-UP lock. |
+| `sensor` Firmware Version | Shows the running build, for example `V41i-WRITE-IDLE5M-BETA1`. |
+
+## What was verified
+
+Between 30 November and 3 December 2026 the build ran continuously on the pump (with six over-the-air updates in between):
+
+- **64 confirmed writes** (test changes and their restores), **0 read-back mismatches, 0 aborted transactions, 0 timeouts.**
+- Every setting in the table was changed and set back, including VÄRMESTOPP to AV and back, hot water on/off, all three hot water modes and one TOP-UP pulse. Each time, the pump republished the complete page with exactly the requested value.
+- 4 requests were refused by the guards (`REQUEST_DENIED`), as intended, and the permission switch expired by itself 3 times.
+- No bus silence and no lost session. One short burst of 4 failed gate checks in a row on a runtime page was handled by the existing gate logic: the page was not acknowledged, the session stayed armed and the pump sent the page again.
+
+## Not verified
+
+- A TOP-UP pulse was sent once. The firmware only observes the pump's reaction for timing; it does not claim a full hot water charge.
+- Other pump models, other display firmware versions and installations with a different circuit setup are untested.
+- There is no authentication beyond Home Assistant itself. Anyone who can use the switch and the target fields in Home Assistant can change these settings. Limit access to that dashboard.
+- Long-term effects of changing settings automatically (for example price-controlled heating curves) are untested.
