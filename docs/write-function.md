@@ -20,6 +20,7 @@ Until v41i the gateway was strictly read-only. The write build (`V41i-WRITE-IDLE
 | | RUM FAKTOR | 0 to 4 |
 | | Room setpoint | 15 to 25 °C |
 | Hot water | Hot water on / off | 0 / 1 |
+| | STOPP (hot water stop temperature, from V44) | 46 to 60 °C |
 | | Hot water mode | KOMFORT, EKO, BORTA |
 | | TOP-UP | one start pulse |
 

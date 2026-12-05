@@ -86,3 +86,9 @@ After the dashboard has been changed or Home Assistant restarted, graphs may sho
 ## Alarm status in Home Assistant (v41d and later)
 
 The summary sensor starts with `LARM|`, `INGET|` or `OKÄNT|`, followed by a status. `OKÄNT|Buss tyst` means no valid frame for 60 s: check the bus and the ESP. `OKÄNT|Gate-fel pågår` (v41f) means five or more isolation gates in a row have failed; the session is kept and the pump retries. `OKÄNT|Session stoppad` or `Session väntar` means the bus is alive but the gateway session is not running (see the sections above). `Ingen läsning` or `Svar uteblir` means no alarm page has been read yet or the last request timed out; the next request follows after 300 s (900 s after three timeouts). `Gammal` means the last page is older than 11 minutes. Only `INGET|Aktuell` means that the alarm page was read recently while the session is up. The meaning of the bits is in [alarms.md](alarms.md).
+
+### Update (4 to 5 December): slave `0x0A` is the room sensor slot
+
+This installation has the wall-mounted Thermia room sensor (an accessory) connected to the pump. Later logs show that the extra frames come from slave `0x0A`, the room sensor slot. The pump polls it about every 4.2 s and the reply carries the room temperature (21.5 °C and 20.6 °C were seen, matching the wall sensor display). The frames that fail the gate are exception replies from that address, not from the gateway. The ESP never transmits to or as `0x0A`.
+
+On 4 December they arrived about every 21 s from 11:59 to 19:03, which kept the gate failing; since V45 they are recognised and acknowledged (see the [changelog](../CHANGELOG.md)). They became rare after 19:03. Possible causes (the room sensor was used shortly before, a defrost came at the same time) are not proven.

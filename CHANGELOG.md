@@ -2,6 +2,30 @@
 
 Firmware history (the YAML will be published under `esphome/`).
 
+## V49 (5 December 2026, experimental, not published)
+
+- V46 plus three read-only candidate sensors, nothing else changed (gate, ACK, write lock and TX are as in V46): `07D0` word 16 (possibly the flow of the class A circulation pump, in %), `07D0` word 17 (possibly the extra circulation pump of the Total EQ, in %) and `0834` word 8 (unknown, `0x0080` = 128 normally, 0 during defrost and hot water).
+- Why: word 16 follows the compressor frequency in steps (about 48 % at 20 Hz, about 62 % at 40 Hz) and its values match the OPTIMUM menu limits on the display (MIN FLÖDE VÄRME 47 %, MIN FLÖDE VV 63 %, STARTFLÖDE CIRK. 64 %), and the hidden OPTIMUM words `0495` = 10 and `0498`/`0499` = 80 match the 10 % seen at rest and the 80 % seen in defrost. Word 17 sits at 50 % (TOMGÅNGSFLÖDE) in heating and at rest and drops to 10 % during hot water and 5 % in defrost.
+- These are **candidates**. The pump has no page with a live pump percentage, so they cannot be checked against the display, only against the menu limits and the behaviour. They keep the word "kandidat" in the name.
+- Tested on the host with the V45/V46 suites (95 + 97 + 67 + 35 checks, 0 failed). On the pump since 5 December 2026, 09:28: start-up, handshake and 31 of 31 pages complete, no gate failure.
+
+## V46 (4 December 2026, experimental, not published)
+
+- V45 plus diagnostics only: the extra frames from slave `0x0A` are logged with their length, their first bytes and the time since the last mailbox poll (`SLAVE_0A_FRAME`, the first 60 per start).
+- What it showed: slave `0x0A` is the **room sensor slot**. The pump polls it about every 4.2 s and the reply carries the room temperature, which matched the wall sensor display and the pump's own room temperature. The extra frames that blocked the gate were exception replies from that address, arriving about 0.6 s and about 2.7 s after a poll. The cause of the exception replies is not known; they were frequent from 4 December 11:59 until 19:03 and have been rare since (two ordinary frames at 20:09 during hot water charging). Whether they stopped because the room sensor was used (setpoint changed at 18:56 and 19:00) or because of the defrost at about 19:05 is not known.
+- Write function: after the frames became rare the permission works again; room setpoint and hot water STOPP were written and confirmed on 5 December (see V44).
+
+## V45 (4 December 2026, experimental, not published)
+
+- A narrow rule for those frames: only a short exception-form frame from slave `0x0A` in front of a runtime page, followed by silence and a final bus check just before the ACK, lets the page be acknowledged (`BENIGN_EXTRA_FRAME_RECOGNIZED`). Every other extra byte pattern still fails the gate as before. After each recognised frame the write function is locked for 60 seconds.
+- Why: from 4 December 11:59 the extra frames came about every 21 s and the pump re-sent the page every time (up to 1 572 gate failures per hour). With the rule the gate failures went to about 0 and the runtime pages are acknowledged again.
+- Side effect found later: because the frames came every 21 s, the 60 s lock was never free and every write was refused while they lasted.
+
+## V44 (4 December 2026, experimental, not published)
+
+- New write field: hot water **STOPP** (hot water page `0410`, word 20, 46 to 60 °C). START and TOPPV.STOPP are never written. It follows the same one-change-per-unlock rules as the other fields and needs a fresh hot water page with mode KOMFORT first.
+- Verified on the pump (running as V46) on 5 December 2026: 55 to 56 at 19:25 and 56 to 55 at 19:26, each sent once and confirmed by the pump with the exact value.
+
 ## V43 (3 December 2026, experimental, not published)
 
 - One change on top of V42, in the write package: the TOP-UP lock that stayed until restart after an `INCONCLUSIVE` result is now released by itself, but only when it is safe. All of this must hold: TOP-UP activity was actually seen for that pulse, the bus has been healthy for 60 seconds (no gate failure, drop, ambiguous or unknown page, session armed), at least 120 seconds have passed since the pulse, no write is in progress, and a fresh `0864` page that arrived after the bus recovered shows the TOP-UP flag off. Every gate failure is timestamped, so a failure that comes and goes between two one-second checks still restarts the 60 seconds.
