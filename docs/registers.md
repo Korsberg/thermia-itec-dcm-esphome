@@ -22,9 +22,13 @@ The ten runtime pages are sent in a ring, a full cycle about every 21 s. See [pr
 | 3 | Hot water, top | verified |
 | 4 | Hot water, middle (value 48 seen) | candidate |
 | 9 | Tank (the TANK row on DRIFTDATA). Checked against the display on 3 December 2026: display `TANK 22 (26)`, word 9 = 22. It follows the return temperature during heating and lags during hot water charging, so it behaves like a buffer (system) tank, but the display only calls it TANK. The Total EQ indoor unit has a built-in 60 litre volume vessel, which is the likely source (not proven) | verified |
-| 10 | Outdoor temperature | verified |
+| 10 | Outdoor temperature (whole °C, signed, -100 = unknown). This is the value the pump shows on its display and sends to the wall room sensor: on 5 December at 19:20 `07D0` word 10 was 5, the room sensor showed 5, and the outdoor unit's own `0820` word 5 was 4.1 (`07E4` word 0 = 4). It follows `0820` word 5 late and about 0.7 to 1 °C higher that evening (it stayed 5 for more than 20 minutes after word 5 had fallen below 4.0), so it looks filtered; the filtering is not proven | verified (display and room sensor) |
 | 11 | Unknown (divided by 10) | unknown |
+| 16 | Condenser circulation pump flow in % (class A pump), **candidate**. Rest levels 5, 10 and 30; 64 about 10 to 60 s before the compressor starts; about 47 to 55 in heating (about 48 at 20 Hz); 63 up to 100 during hot water charging, rising through the charge; 80 in a defrost; at a stop 64, then 5, 10 or 30. It matches the OPTIMUM menu limits (MIN FLÖDE VÄRME 47, MIN FLÖDE VV 63, STARTFLÖDE CIRK. 64). **The display's "F" is lit while this word is above 10** (six observations, see below) | candidate |
+| 17 | Extra circulation pump in %, **candidate** (the Total EQ has a class A pump and an extra one): 50 in heating and at rest (TOMGÅNGSFLÖDE 50), 10 during hot water charging, 5 in a defrost and briefly at a hot water start | candidate |
 | 13, 14 | Immersion heater status (`07DD` mask 0x80, `07DE` masks 0x10 and 0x08), from a forum report | candidate (never seen active) |
+
+**The "F" on the display.** The manual describes F as flow. It is lit when `07D0` word 16 is above 10, with the compressor running or stopped: 10:49 compressor running, word 16 about 48, F lit; 12:07 stopped, 10, not lit; 12:39 running (hot water), 64, lit; 18:17 stopped, 10, not lit; about 19:00 stopped, 30, lit; 21:02 stopped, 30, lit (5 December). So it does not follow the compressor, and `0820` word 15 bit 0 (always set) and `0864` word 3 (constant) are excluded. The threshold between 10 and 30 is not known. This is the best reading so far, not proven; the sensor stays a candidate.
 
 ### `080C`: room
 
@@ -54,12 +58,15 @@ The ten runtime pages are sent in a ring, a full cycle about every 21 s. See [pr
 
 **`0820` word 15 bit 9 (`0x0200`), outdoor unit running.** Word 15 is `0021` with the compressor stopped and `0221` while it runs (`0225` during a defrost). In the log of 27 November (06:46 to 15:50) the bit was set in 1283 samples, and in 1281 of them the compressor was above 0 Hz. In all 215 samples where the bit was clear the frequency was 0 Hz. The two other samples with the bit set are the first sample after a start, where the bit comes on one sample before the frequency rises. Edges seen: on 06:59:18, off 09:01:22, on 09:34:08, off 14:23:52, on 14:54:31. It goes out about 2 min before and comes on about 1 min before `0864` word 1 bit 0 (heating active) changes. Compressor starts and run times can be counted from this bit.
 
+**`0820` word 15 bits 5 and 6.** Observed on 5 December: after a heating run stops the word stays `0x21` (bit 5), after a hot water run it stays `0x41` (bit 6) until the next start, with the compressor stopped for about an hour. They look like the last selected mode, not "running now"; what is actually running comes from `0864` word 1.
+
 **SATT TEMP** (shown on the display next to BEKRÄFTAD TEMP) has no word of its own. It equals word 7 while the compressor runs and is 0 otherwise. It is derived in the firmware and was checked against the display at rest (0.0) and running (for example 27.5 and 27.5, 51.5 and 51.5 at 36 Hz). The display can be up to one 21 s sample ahead of Home Assistant.
 
 ### `0834`
 
 | Word | Meaning | Status |
 |---|---|---|
+| 8 | Unknown. 128 (`0x0080`) in the states observed, **0** during hot water charging (every charge seen on 5 December; it dropped shortly before the compressor frequency rose and returned when the charge ended) and during the defrost of 4 December | candidate |
 | 10, high byte | seconds counter (seen during the defrost) | candidate |
 
 ### `0848`: heat demand and clock
@@ -97,7 +104,7 @@ Word 2:
 | 0 | Compressor start phase (64 s and 127 s in two earlier runs; 81, 43 and 47 s on 27 Nov at 06:59, 09:34 and 14:54, ending when `0864` word 1 bit 0 comes on) | verified (live) |
 | 3 | Seen at the start of the first defrost (word 2 = 8) and at the start of the third (27 Nov 07:38:06 to 07:38:28, 22 s before bit 4 of word 1). Not seen at the fourth (12:12) | candidate |
 
-Word 3: 16 bits, all unknown. In every sample so far the value is `0x00F0` (bits 4 to 7 set, constant). Some of the bits may be the flow switch ("F" on the display), not proven.
+Word 3: 16 bits, all unknown. In every sample so far the value is `0x00F0` (bits 4 to 7 set, constant). The "F" on the display does not follow this word (it is constant while F changes); see `07D0` word 16.
 
 ### `0870`: operating hours and defrost counters
 
@@ -117,7 +124,7 @@ The display's AVFROSTNING menu shows the same counters (`857`, `7.3 h`, `38.3 h`
 | COMM.KIT and MAIN MICOM versions (words 4-7) | firmware versions | verified |
 | Word 16 bit 2 / bit 1 | compressor start / running | verified (live) |
 | Word 16 during the first defrost | 6 -> 10 (bit 2 off, bit 3 on) -> 2 -> 6 | candidate |
-| Word 0 flag | 1 for a short time after the defrost (12:02:01 to 12:02:43), 0 otherwise in the samples | candidate |
+| Word 0 | **Outdoor temperature in whole degrees C, signed (candidate)**: follows `0820` word 5 truncated toward zero (65535 = -1 at -1.0 to -1.6 °C; 0 from -0.9 to +0.9; 1 from +1.0 to +1.9; up to 11 seen). Not the value the pump displays (that is `07D0` word 10). The earlier note of a short flag after a defrost (12:02:01 to 12:02:43) is not explained; in the long logs since then the word has only followed the temperature | candidate |
 
 ### `07F8`, `0884`
 

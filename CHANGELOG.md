@@ -2,6 +2,13 @@
 
 Firmware history (the YAML will be published under `esphome/`).
 
+## V50 (5 December 2026, experimental, not published)
+
+- V49 plus two read-only changes, nothing else changed (gate, ACK, write lock, TX, bus timing and protocol are as in V49): a new sensor for `07E4` word 0 as a **signed outdoor temperature in whole degrees** (candidate), and a new label for `0834` word 8 that no longer claims defrost only.
+- `07E4` word 0 is read as a signed 16-bit value. Against `0820` word 5 (outdoor unit ambient, /10) it behaved as the same temperature truncated toward zero: 65535 when word 5 was -1.0 to -1.6 °C, 0 from -0.9 to +0.9, 1 from +1.0 to +1.9, and so on up to 11. 65535 is therefore -1 and not an invalid marker. Values below -2 °C have not been seen, so the two's complement reading below that is an assumption. The old binary sensor for this word is kept (same name, so the entity id does not change) and will be removed after dashboards stop using it.
+- `0834` word 8: 0 was seen during every hot water charge on 5 December and during one defrost (4 December), 128 in the other states observed. The name now says that and no more. Home Assistant may give the renamed sensor a new entity id.
+- The outdoor temperatures (`0820` word 5 and `07D0` word 10) were already read as signed values, and `07D0` already treats -100 as unknown; a small host test of those lambdas was added. Tested on the host: the V45/V46 suites (95 + 97 + 67 + 35 checks) and the lambda test (23 checks), 0 failed. On the pump since 5 December 2026, about 19:03: start-up, handshake and 31 of 31 pages complete, no gate failure.
+
 ## V49 (5 December 2026, experimental, not published)
 
 - V46 plus three read-only candidate sensors, nothing else changed (gate, ACK, write lock and TX are as in V46): `07D0` word 16 (possibly the flow of the class A circulation pump, in %), `07D0` word 17 (possibly the extra circulation pump of the Total EQ, in %) and `0834` word 8 (unknown, `0x0080` = 128 normally, 0 during defrost and hot water).
