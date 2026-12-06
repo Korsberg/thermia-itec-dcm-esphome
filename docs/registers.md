@@ -25,7 +25,7 @@ The ten runtime pages are sent in a ring, a full cycle about every 21 s. See [pr
 | 10 | Outdoor temperature (whole °C, signed, -100 = unknown). This is the value the pump shows on its display and sends to the wall room sensor: on 5 December at 19:20 `07D0` word 10 was 5, the room sensor showed 5, and the outdoor unit's own `0820` word 5 was 4.1 (`07E4` word 0 = 4). It follows `0820` word 5 late and about 0.7 to 1 °C higher that evening (it stayed 5 for more than 20 minutes after word 5 had fallen below 4.0), so it looks filtered; the filtering is not proven | verified (display and room sensor) |
 | 11 | Unknown (divided by 10) | unknown |
 | 16 | Condenser circulation pump flow in % (class A pump), **candidate**. Rest levels 5, 10 and 30; 64 about 10 to 60 s before the compressor starts; about 47 to 55 in heating (about 48 at 20 Hz); 63 up to 100 during hot water charging, rising through the charge; 80 in a defrost; at a stop 64, then 5, 10 or 30. It matches the OPTIMUM menu limits (MIN FLÖDE VÄRME 47, MIN FLÖDE VV 63, STARTFLÖDE CIRK. 64). **The display's "F" is lit while this word is above 10** (six observations, see below) | candidate |
-| 17 | Extra circulation pump in %, **candidate** (the Total EQ has a class A pump and an extra one): 50 in heating and at rest (TOMGÅNGSFLÖDE 50), 10 during hot water charging, 5 in a defrost and briefly at a hot water start | candidate |
+| 17 | Extra circulation pump in %, **candidate** (the Total EQ has a class A pump and an extra one): 50 in heating and at rest (TOMGÅNGSFLÖDE 50), 10 during hot water charging, 5 in a defrost (briefly, near its end; seen at the defrosts of 4 and 6 December) and briefly at a hot water start | candidate |
 | 13, 14 | Immersion heater status (`07DD` mask 0x80, `07DE` masks 0x10 and 0x08), from a forum report | candidate (never seen active) |
 
 **The "F" on the display.** The manual describes F as flow. It is lit when `07D0` word 16 is above 10, with the compressor running or stopped: 10:49 compressor running, word 16 about 48, F lit; 12:07 stopped, 10, not lit; 12:39 running (hot water), 64, lit; 18:17 stopped, 10, not lit; about 19:00 stopped, 30, lit; 21:02 stopped, 30, lit (5 December). So it does not follow the compressor, and `0820` word 15 bit 0 (always set) and `0864` word 3 (constant) are excluded. The threshold between 10 and 30 is not known. This is the best reading so far, not proven; the sensor stays a candidate.
@@ -66,7 +66,7 @@ The ten runtime pages are sent in a ring, a full cycle about every 21 s. See [pr
 
 | Word | Meaning | Status |
 |---|---|---|
-| 8 | Unknown. 128 (`0x0080`) in the states observed, **0** during hot water charging (every charge seen on 5 December; it dropped shortly before the compressor frequency rose and returned when the charge ended) and during the defrost of 4 December | candidate |
+| 8 | Unknown. 128 (`0x0080`) in the states observed, **0** during hot water charging (every charge seen on 5 December; it dropped shortly before the compressor frequency rose and returned when the charge ended) and during the defrosts of 4 and 6 December (seen twice) | candidate |
 | 10, high byte | seconds counter (seen during the defrost) | candidate |
 
 ### `0848`: heat demand and clock
