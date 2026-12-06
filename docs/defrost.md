@@ -124,3 +124,7 @@ The defrost counter (`0870` word 11) went from 869 to 870, and the "minutes betw
 Supply dropped by 24 degrees and the system tank by 8, while hot water top stayed at 52. The defrost therefore takes its heat from the heating circuit and the buffer, also when it comes during hot water charging. Bits 4 and 5 tell **which mode the pump was in** when the defrost started, not where the heat comes from.
 
 Both defrost flags are verified: bit 4 (during heating) and bit 5 (during hot water charging). `082F` bit 2 is set in both cases.
+
+## Sixth defrost (6 December 2026, 09:38 to 09:41)
+
+Seen with V50 running and photographed on the display at the same time. It confirms the pump candidates from the defrost of 4 December: `07D0` word 16 went to 80, word 17 to 5 (briefly, near the end), `0834` word 8 to 0, `0820` word 15 bit 2 came on, `0864` bit 4 was set (the building defrost lasted a few minutes longer), the `0870` counter went up by one and "since defrost" was reset. The pump candidates therefore stay candidates, but with a second observation. Display values photographed during these minutes (DRIFTDATA) differ from a quiet state, as expected.
