@@ -37,3 +37,20 @@ A brass three-way valve with ports A, B and AB, marked 28 (28 mm copper), with a
 - The outdoor unit communication runs on a data cable marked CAT 6 F/UTP 4x2x24 AWG; twisted pairs from it end at BUS_A and BUS_B.
 
 Which relay switches which load is not read from the photos and is left open.
+
+## From the installation manual (photographed pages)
+
+The pages were photographed at an angle, so a few table rows may be misread. The rows below are the ones that agree with what is seen in the unit.
+
+| Position | Item | Connection |
+|---|---|---|
+| 308 | Condenser circulation pump | supply 101.1/N/PE, control signal (0 to 10 V) on 116.2/COM |
+| 36 | System circulation pump (for the heating circuit) | 101.2/N/PE, on/off |
+| 77 | Diverting valve for hot water | L1:1, 101.5 and N |
+| 71 | Flow guard | CN80.1 and CN80.2 |
+| 312 | External auxiliary heater | 230 V from 101.4/N, or potential-free relay 101.8 in and 101.16 out |
+| 50, 51, 53, 55 | Outdoor, system flow, hot water lower, hot water top sensors | 118.5, 118.2, 114 and 113, each with COM |
+
+The text says the unit comes with a condenser pump between the indoor and outdoor unit and a circulation pump for room heating, a three-way valve, an electric heater, a 180 litre water tank, a further 60 litre volume tank and an expansion vessel.
+
+What this means for the candidates: only the condenser pump has a control signal in the manual. The other pump is switched on and off. So `07D0` word 16 fits a control percentage for the condenser pump, while the percentages in word 17 may be an internal or requested value rather than a pump speed. This is not settled. A hands-on check on 6 December found that the upper pump hums while the heat pump is at rest (word 16 = 30, word 17 = 50). A second check during hot water charging and during heating is still needed to say which physical pump is which.
