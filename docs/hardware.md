@@ -48,9 +48,12 @@ The pages were photographed at an angle, so a few table rows may be misread. The
 | 36 | System circulation pump (for the heating circuit) | 101.2/N/PE, on/off |
 | 77 | Diverting valve for hot water | L1:1, 101.5 and N |
 | 71 | Flow guard | CN80.1 and CN80.2 |
-| 312 | External auxiliary heater | 230 V from 101.4/N, or potential-free relay 101.8 in and 101.16 out |
+| 312 | Diverting valve, bypass for passive or active cooling (not fitted on this unit as far as seen) | L1:1, 101.6 and N |
+| not clear | External auxiliary heater | 230 V from 101.4/N, or potential-free relay 101.8 in and 101.16 out (the position number is unclear in the photo: 317 is the electric heater in the legend) |
 | 50, 51, 53, 55 | Outdoor, system flow, hot water lower, hot water top sensors | 118.5, 118.2, 114 and 113, each with COM |
 
 The text says the unit comes with a condenser pump between the indoor and outdoor unit and a circulation pump for room heating, a three-way valve, an electric heater, a 180 litre water tank, a further 60 litre volume tank and an expansion vessel.
 
 What this means for the candidates: only the condenser pump has a control signal in the manual. The other pump is switched on and off. So `07D0` word 16 fits a control percentage for the condenser pump, while the percentages in word 17 may be an internal or requested value rather than a pump speed. This is not settled. A hands-on check on 6 December found that the upper pump hums while the heat pump is at rest (word 16 = 30, word 17 = 50). A second check during hot water charging and during heating is still needed to say which physical pump is which.
+
+The legend page also lists position 215 as a magnetic filter (the blue one on the return pipe in the photos), 308 as the condenser pump, 317 as the electric heater and 453 as the display and control in the indoor unit. The manual states that the flow through the outdoor unit's heat exchanger must be at least **12 litres per minute** for problem-free defrosting, and that the energy for a defrost is taken from the water volume in the heating system, so the radiator volume must meet the minimum for the outdoor unit size. That fits the condenser pump running high (about 80 %, word 16) during a defrost.
