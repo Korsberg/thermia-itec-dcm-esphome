@@ -128,3 +128,26 @@ Both defrost flags are verified: bit 4 (during heating) and bit 5 (during hot wa
 ## Sixth defrost (6 December 2026, 09:38 to 09:41)
 
 Seen with V50 running and photographed on the display at the same time. It confirms the pump candidates from the defrost of 4 December: `07D0` word 16 went to 80, word 17 to 5 (briefly, near the end), `0834` word 8 to 0, `0820` word 15 bit 2 came on, `0864` bit 4 was set (the building defrost lasted a few minutes longer), the `0870` counter went up by one and "since defrost" was reset. The pump candidates therefore stay candidates, but with a second observation. Display values photographed during these minutes (DRIFTDATA) differ from a quiet state, as expected.
+
+## Seventh to ninth defrost (6 and 7 December 2026)
+
+Three more defrosts in one night and evening with V50 running, all during heating (no hot water charging), read from the ESP log. All three show the same signature as the earlier heating defrosts: `0864` word 0 goes from `0000` to `0003` with word 1 = `0x0011` (bit 4), `082F` (`0820` word 15) bit 2 comes on, and the defrost counter (`0870` word 11) goes up by one.
+
+| Defrost | `0864` word 0 = 3 | Length | `082F` bit 2 | Count (word 11) | Minutes between (word 12) |
+|---|---|---|---|---|---|
+| 7th | 18:09:55 to 18:14:58 | 5 min 3 s | 18:10:10 to 18:14:51 | 876 | 265 |
+| 8th | 23:37:03 to 23:42:27 | 5 min 24 s | 23:36:56 to 23:42:21 | 877 | 227 |
+| 9th | 05:13:50 to 05:19:18 | 5 min 28 s | 05:13:44 to 05:19:12 | 878 | 226 |
+
+The lowest outdoor unit temperature (`0820` word 5) in the period was -2.1 °C at 18:53; the display value (`07D0` word 10) reached -1.
+
+**Pump candidates (`07D0`).** The same pattern in all three, which agrees with the defrosts of 4 and 6 December:
+
+| | Word 16 (condenser pump, candidate) | Word 17 (extra pump, candidate) |
+|---|---|---|
+| Before | 48 to 60 (heating) | 50 |
+| Start | 80, within about 15 s of the start | 50 |
+| End | 76, 76 and 74 just after the end, then down through about 55 to 63 to about 50 over 6 to 8 minutes | 7th and 8th: 10 about 6 s after the end. 9th: 5 about 14 s before the end, then 10 |
+| Back to normal | about 50 | 50 again after 2.5 min (7th) and about 4.3 min (8th and 9th) |
+
+So word 16 is 80 for the whole defrost, and word 17 drops to 5 or 10 around the end and returns to 50 after a few minutes. Both words stay candidates; this adds three observations to the pattern, not a proof.
