@@ -8,7 +8,7 @@ An emulation of the Thermia online gateway (DCM) for the **Thermia iTec XT10** a
 
 New here? Start with [How it works, in plain words](docs/how-it-works.md).
 
-![Home Assistant dashboard, overview](docs/images/dashboard-overview.png)
+![Home Assistant dashboard, overview (V51)](docs/images/dashboard-compact-v51.png)
 
 ## What it does
 
@@ -100,9 +100,13 @@ The flow card shows the heat pump, tank level, heating and hot water states, and
 
 The author's own build can also change a small, fixed set of heating and hot water settings from Home Assistant: heating curve, min/max supply, curve corrections, heat stop (including AV), setback, room factor, room setpoint, hot water on/off and mode, and one TOP-UP pulse. It is heavily guarded: permission is off after every restart and expires after 5 minutes, one setting at a time, a fresh read of the pump's current value first, the value sent exactly once, and a change only counts as done when the pump itself republishes exactly that value. No retries.
 
-![Home Assistant dashboard, write control](docs/images/write-control-dashboard.png)
+![Home Assistant dashboard, write control (V51)](docs/images/dashboard-write-controls-v51.png)
 
-Verified on one installation only (64 confirmed writes, no mismatches, on the `V41i-WRITE-IDLE5M-BETA1` build). The current write build, V43 (V42 plus a safer release of the TOP-UP lock), is split into a main file and a package file for the write entities, shows the setting and the old and new value in the write status (for example `CONFIRMED / Rumsbörvärde 22 -> 20 / ...`), and has been re-tested on the pump for room setpoint and heating curve so far, see the [changelog](CHANGELOG.md). Full description, protections and limits: [docs/write-function.md](docs/write-function.md). Use at your own risk.
+The current build, V51 (10 December 2026), also writes the dated hot water block periods of calendar 1, slots 1 and 2 (read first, one transmission, success only after a separate read-back of all 33 words of the calendar page).
+
+![Home Assistant, calendar card](docs/images/calendar-card-v51.png)
+
+Verified on one installation only: 64 confirmed writes with no mismatches on the `V41i-WRITE-IDLE5M-BETA1` build, and in V50c to V51 the calendar slots 1, 2 and both together, each confirmed on the pump display, plus room setpoint 20 to 19 and back on V51. A future period that really blocks hot water has not been tried. The firmware is two YAML files and one header, with host tests for the calendar write. Full description, protections and limits: [docs/write-function.md](docs/write-function.md), history in the [changelog](CHANGELOG.md). Use at your own risk.
 
 There is also an **ESP32 Systemstatus** view (memory, chip, network, bus and gateway state) built from the ESPHome debug component and a few extra template sensors.
 

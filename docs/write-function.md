@@ -4,7 +4,7 @@
 
 Until v41i the gateway was strictly read-only. The write build (`V41i-WRITE-IDLE5M-BETA1`) adds a guarded way to change a small, fixed set of menu settings from Home Assistant. It uses the same path the pump already uses for the real online gateway: the ESP does not push a value on its own, it hands the pump the changed settings page when the pump asks for it, and then checks what the pump reports back.
 
-![Home Assistant, write control tab](images/write-control-dashboard.png)
+![Home Assistant, write control tab (V51)](images/dashboard-write-controls-v51.png)
 
 *The write control tab in Home Assistant. The write permission switch is off, so every target field is locked. The status panel shows the last write: `CONFIRMED / controller republished exact desired page`.*
 
