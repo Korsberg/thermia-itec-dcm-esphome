@@ -18,7 +18,7 @@ Firmware history (the YAML will be published under `esphome/`).
 - Verified on the pump on 9 December: a slot 1 write at 20:42 was confirmed by the read-back, and slot 1 holds 19:23 to 19:52 (the display shows the same on 10 December). The status went through `Datumperiod köad`, `Sändning försökt`, `Pumpens svar matchar` and `Bekräftad / 33 ord matchar vid separat återläsning`.
 - Passive RX debug `rx_zero_lab` added: once a minute it counts valid `0x0F` requests in the stream and whether a `00` byte came before them. In the log from 9 December 16:00 to 10 December 09:25 it counted 59 466 valid requests and never saw a `00` byte in front of one (all `zero_*` and CRC counters stayed 0). It does not transmit.
 
-## V50b (by 8 December 2026, experimental, not published)
+## V50b (8 December 2026, experimental, not published)
 
 - V50a plus new names for the two pump candidates (`07D0` word 16 and word 17), so that they no longer claim a physical pump. The write package is unchanged.
 - Running with all 31 configuration pages after start-up. In the log from 8 December 20:00 to 9 December 08:38 the RX dropped-frame and gate-failure readings were zero.
