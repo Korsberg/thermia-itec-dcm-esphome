@@ -33,8 +33,8 @@ Observation window for "seen": 23 to 28 November 2026 (about five days of histor
 |---|---|---|
 | Compressor start / running | `07E4` word 16 bit 2 / bit 1 | follows the compressor |
 | Outdoor temperature, whole °C (V50) | `07E4` word 0 (signed) | follows `0820` word 5 truncated toward zero (2 047 of 2 099 comparisons matched, the others differed by one degree); seen down to -6 °C (raw `FFFA`) on 9 December; the old binary "flag" sensor for this word is kept for entity id stability but is not a flag |
-| Condenser circulation pump flow (V49) | `07D0` word 16 | % ; 64 at start, about 48 to 55 in heating, up to 100 in hot water; **F on the display is lit while it is above 10** |
-| Extra circulation pump (V49) | `07D0` word 17 | 50 in heating and at rest, 10 in hot water, 5 in a defrost |
+| Condenser circulation pump flow (V49), the lower (charge) pump | `07D0` word 16 | % ; 64 at start, about 48 to 55 in heating, up to 100 in hot water; **F on the display is lit while it is above 10** |
+| Extra circulation pump (V49), the upper (radiator) pump | `07D0` word 17 | 50 in heating and at rest, 10 in hot water, 5 in a defrost |
 | `0834` word 8 (V49) | `0834` word 8 | 128 normally; 0 during hot water charging and in defrosts; 64 now and then (meaning unknown) |
 | Defrost, earliest signal | `0864` word 0 (value 3) | seen in the defrosts, 0 to 22 s before bit 4 of word 1 (timing varies); bits not decoded |
 | `0864` word 2 bit 3, `07E4` word 16 change | `0864` word 2, `07E4` word 16 | seen at the start of two of four defrosts; `07E4` word 16 changed in the first |
