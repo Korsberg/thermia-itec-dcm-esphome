@@ -47,7 +47,7 @@ The dated hot water block of calendar 1 (VARMV. BLOCK., menu TIDSINSTÄLLNING wi
 4. For slot 1 alone the pump's first answer may hold intermediate values in the date fields. For slot 2 and for both slots every one of the 33 words must be either the old or the new value; otherwise the transaction ends.
 5. Success needs the pump's answer to match, and then a separate read of the whole page that matches all 33 words (`Bekräftad / 33 ord matchar vid separat återläsning`). If the outcome is uncertain after the send the status says so and nothing is repeated (`Utfall osäkert / kontrollera panelen`).
 
-Verified on the XT10: slot 1 on 9 December and slot 2 on 10 December 2026 (09:31, one transmission, 8 s from the request to the confirmation). The display showed exactly the written times and the other slots were untouched. **Not tried:** changing both slots in one transaction, a period that is in the future and actually blocks hot water, and other models.
+Verified on the XT10: slot 1 on 9 December, slot 2 on 10 December 2026 (09:31, one transmission, 8 s from the request to the confirmation) and **both slots in one transaction** (09:54 and again 10:26 on V51, 8 to 9 s, one transmission each). The display showed exactly the written times (`KALENDER1` 9-DEC-2026 08:11 to 08:24, `KALENDER2` 20:29 to 20:48) and the other slot was untouched. **Not tried:** a period that is in the future and actually blocks hot water, and other models.
 
 ## Home Assistant entities
 

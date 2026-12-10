@@ -2,6 +2,14 @@
 
 Firmware history (the YAML will be published under `esphome/`).
 
+## V51 (10 December 2026, experimental, not published)
+
+- V50d with the files merged and **nothing else changed**: `thermia_itec_v51.yaml` (everything that reads, including the former research, calendar lab and RX debug packages) + `thermia_write_v51.yaml` (everything that can write: the heating and hot water settings and the calendar write) + one header, `thermia_calendar.h` (the calendar transaction and the read-only calendar text helpers). The main file pulls the write file in with `packages: write: !include thermia_write_v51.yaml`. Only the version text changed.
+- Checked on the host: the fully resolved configuration of V50d and V51 was compared key by key (125 sensors, 55 binary sensors, 69 text sensors, 118 globals, 11 numbers, 6 buttons, 4 switches, 5 scripts, 9 intervals and the rest) and is identical, except that `esphome: includes` lists one header instead of two. The calendar host tests (27 groups, with AddressSanitizer and UBSan) run against the merged files; seven new groups replay the pump session of 9 and 10 December. With the strict receipt check, the freshness limit or the panel comparison removed, the tests fail.
+- On the pump from 10 December 2026, 10:11 (build 10:09:33, ESPHome 2026.11.2): 31 of 31 pages, no gate failure, no dropped or ambiguous frames, heap about 220 kB. The passive RX debug reported every minute (all zero counters 0).
+- **Verified on the pump after the merge:** the calendar read; both calendar slots written in one transaction at 10:26:19 (read-back confirmed at 10:26:27; the display showed `KALENDER1` 9-DEC-2026 08:11 to 08:24 and `KALENDER2` 20:29 to 20:48); and a room setpoint write 20 to 19 and back to 20 (10:30:58 and 10:31:26, both `WRITE_CONFIRMED` with the exact page). Other write fields were not exercised after the merge; they are the same text as in V50c.
+- Known and unchanged from V50d: the calendar read is a separate manual step with a 5 minute limit, and the status text `Spärrad / busstörning` stays after the 60 s lock ends until the next read. A change of that text and a read inside the save step are planned for the next version.
+
 ## V50d (10 December 2026, experimental, not published)
 
 - V50c plus a second dated slot for the guarded calendar write. The new Home Assistant action `calendar_apply_date_slots` can change the dated hot water block **slot 1, slot 2 or both** in one transaction (page `055A`, 33 words). The old single-slot action for slot 1 is kept and still follows the verified path.
@@ -9,7 +17,7 @@ Firmware history (the YAML will be published under `esphome/`).
 - New diagnostic text `Thermia Kalender 2 avläst datumperiod` next to the one for slot 1. An empty slot reads as `2000-12-31 00:00`.
 - The sensor work from 7 to 9 December is only comments in the code (pump candidates, defrost, outdoor temperature, electric heater). No entity is renamed and nothing in the read-only part or in `thermia_write_controls_v50c.yaml` changed.
 - Tested on the host with the real calendar code and the UART parser compiled together with AddressSanitizer and UBSan: 20 test groups, all passed. The run on the pump started on 10 December 2026, 09:20 (build 09:20:56): 31 of 31 pages after about 2 minutes, no gate failure, no dropped or ambiguous frames.
-- **Verified on the pump:** slot 2 alone was written on 10 December at 09:31:36 (3 s to the pump's request, one transmission, separate read-back of all 33 words confirmed at 09:31:44). The display showed `KALENDER2` START 9-DEC-2026 21:11 and STOPP 21:23, slot 1 unchanged and slot 3 empty. `05BA` went from 1 to 3. **Not yet tried:** both slots in one transaction.
+- **Verified on the pump:** slot 2 alone was written on 10 December at 09:31:36 (3 s to the pump's request, one transmission, separate read-back of all 33 words confirmed at 09:31:44). The display showed `KALENDER2` START 9-DEC-2026 21:11 and STOPP 21:23, slot 1 unchanged and slot 3 empty. `05BA` went from 1 to 3. **Both slots in one transaction** were written at 09:54:05 (one transmission, read-back confirmed at 09:54:14): slot 1 08:11 to 08:23 and slot 2 20:29 to 20:47. **Not yet tried:** a period in the future that actually blocks hot water.
 
 ## V50c (9 December 2026, experimental, not published)
 
