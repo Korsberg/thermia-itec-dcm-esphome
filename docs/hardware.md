@@ -9,14 +9,14 @@ Two identical **Grundfos UPM2 25-75 180** pumps, 230 V, 50/60 Hz, type plate mar
 - A PWM-controlled pump is speed controlled in per cent. This fits reading `07D0` words 16 and 17 as pump percentages (see [registers.md](registers.md)).
 - Each pump draws 70 W at most, so the pumps are a small part of the electrical power compared with the compressor and the electric heater.
 - The pipe diagram on the sticker shows one pump on the main line and one pump on a branch with a three-way valve (coil symbol) and the electric heater. The photos agree: the upper pump sits on its own pipe from the ceiling pipes (the house), and the lower pump pushes water up through the bent pipe to the three-way valve.
-- A hands-on check during a defrost on 10 December (it ended about 15:20) settled which physical pump belongs to which candidate: with `07D0` word 16 at 80 % the **lower** pump vibrated clearly. On 6 December, with the heat pump at rest (word 16 = 30, word 17 = 50), the **upper** pump hummed. In both checks the pump that ran hardest was the one with the higher percentage, so the percentage follows the speed directly (higher = faster, not inverted).
+- A hands-on check during a defrost on 10 December (it ended about 15:20) supports the proposed physical pump mapping: with `07D0` word 16 at about 80 % the **lower** pump vibrated clearly. On 6 December, with the heat pump at rest (word 16 = 30, word 17 = 50), the **upper** pump hummed. These observations do not measure actual speed or establish whether the percentages are commands or feedback; an inverted control signal is not conclusively ruled out.
 - **Word 16 = lower pump**, the charge pump on the outdoor unit side, before the three-way valve. **Word 17 = upper pump**, the radiator circuit pump on the pipes to and from the house, after the buffer. This replaces the earlier guess here that word 17 was probably the lower pump.
 
 Open point: during that defrost the log shows word 17 at 50 % (5 % briefly near the end), while the hand check described the upper pump as almost still. The log is read every few seconds, so this needs one more check of both at the same time. During hot water charging the log shows word 17 at 10 % in 993 of 1 043 samples.
 
 ## Three-way valve
 
-A brass three-way valve (marked **525**, ports **B**, **AB**, **A**, size 28) with an actuator on top. **AB** is fed by the lower pump. From the owner's knowledge of the installation, **A goes to hot water** and **B goes to the buffer (built-in 60 litre volume vessel)**. This is not confirmed by tracing the pipes or by feeling which pipe warms; it can be checked during a hot water charge (valve switches, the A pipe warms).
+A brass three-way valve (marked **525**, ports **B**, **AB**, **A**, size 28) with an actuator on top. **AB** is fed by the lower pump. The owner physically followed the pipe from **B to the buffer** (the built-in 60 litre volume vessel). **A is the other branch and a hot-water candidate**; its endpoint has not yet been traced as conclusively. The A branch can be checked during hot-water charging.
 
 ## Electric heater
 
@@ -62,7 +62,7 @@ The pages were photographed at an angle, so a few table rows may be misread. The
 
 The text says the unit comes with a condenser pump between the indoor and outdoor unit and a circulation pump for room heating, a three-way valve, an electric heater, a 180 litre water tank, a further 60 litre volume tank and an expansion vessel.
 
-What this means for the candidates: only the condenser pump has a control signal in the manual (0 to 10 V on 116.2), and the circulation pump for room heating is listed as on/off. The type plates in the photos, however, show both pumps as PWM pumps, and the hand checks above show both speeds following the percentages. So both words are treated as pump percentages. How the second pump is wired to the board is not known.
+What this means for the candidates: only the condenser pump has a control signal in the manual (0 to 10 V on 116.2), and the circulation pump for room heating is listed as on/off. The type plates in the photos show both pumps marked PWM. The hand checks support associating the words with the pumps, but do not measure speed or determine whether the percentages are commands or feedback. How the second pump is wired to the board is not known.
 
 The legend page also lists position 215 as a magnetic filter (the blue one on the return pipe in the photos), 308 as the condenser pump, 317 as the electric heater and 453 as the display and control in the indoor unit. The manual states that the flow through the outdoor unit's heat exchanger must be at least **12 litres per minute** for problem-free defrosting, and that the energy for a defrost is taken from the water volume in the heating system, so the radiator volume must meet the minimum for the outdoor unit size. That fits the condenser pump running high (about 80 %, word 16) during a defrost.
 
