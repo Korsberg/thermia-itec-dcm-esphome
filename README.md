@@ -102,11 +102,11 @@ The author's own build can also change a small, fixed set of heating and hot wat
 
 ![Home Assistant dashboard, write control (V51)](docs/images/dashboard-write-controls-v51.png)
 
-The current build, V51 (10 December 2026), also writes the dated hot water block periods of calendar 1, slots 1 and 2 (read first, one transmission, success only after a separate read-back of all 33 words of the calendar page).
+The current build, V52 (10 December 2026), also writes the dated hot water block periods of calendar 1, slots 1 and 2. The whole Save is in the firmware: four date fields and a Save button on the card. Save reads the calendar again and compares it with the periods you saw before it writes (one transmission, success only after a separate read-back of all 33 words of the calendar page). Right after a restart it only reads.
 
-![Home Assistant, calendar card](docs/images/calendar-card-v51.png)
+![Home Assistant, calendar card (V52)](docs/images/calendar-card-v52.png)
 
-Verified on one installation only: 64 confirmed writes with no mismatches on the `V41i-WRITE-IDLE5M-BETA1` build, and in V50c to V51 the calendar slots 1, 2 and both together, each confirmed on the pump display, plus room setpoint 20 to 19 and back on V51. A future period that really blocks hot water has not been tried. The firmware is two YAML files and one header, with host tests for the calendar write. Full description, protections and limits: [docs/write-function.md](docs/write-function.md), history in the [changelog](CHANGELOG.md). Use at your own risk.
+Verified on one installation only: 64 confirmed writes with no mismatches on the `V41i-WRITE-IDLE5M-BETA1` build, and in V50c to V52 the calendar slots 1, 2 and both together, each confirmed on the pump display, plus room setpoint 20 to 19 and back on V51. On V52 an overlap, a half-filled slot, an invalid time and a Save after the permission had expired were all refused without any transmission, and a dated period set the pump's hot water block flag on at its start and off at its stop. **Not tried:** what the pump does with a hot water charge that would start inside an active block. The firmware is two YAML files and one header, with host tests for the calendar write. Full description, protections and limits: [docs/write-function.md](docs/write-function.md), history in the [changelog](CHANGELOG.md). Use at your own risk.
 
 There is also an **ESP32 Systemstatus** view (memory, chip, network, bus and gateway state) built from the ESPHome debug component and a few extra template sensors.
 

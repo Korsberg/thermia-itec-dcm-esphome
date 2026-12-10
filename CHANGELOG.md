@@ -2,6 +2,12 @@
 
 Firmware history (the YAML will be published under `esphome/`).
 
+## V52 (10 December 2026, experimental, not published)
+
+- V51 plus a calendar Save that lives entirely in the firmware: four text fields for the new periods and one Save button, no Home Assistant script. Save reads the calendar again and compares it with the periods the card last showed before it writes (one transmission, no retry, success only after the separate read-back of all 33 words). Right after a restart it only reads. The permission switch can be turned on without an earlier read, expires after five minutes and is checked again immediately before the send. Changing one slot is refused if it overlaps the other.
+- Host tests: 49 groups with AddressSanitizer and UBSan, including the Save button code and the UART block that decides the send, taken straight from the YAML.
+- **Verified on the pump (V52 from 12:14):** slot 1 alone (12:22) and both slots (12:27), each with a new read, one transmission and a matching separate read-back, and the display showed the written times. Refused without any transmission: an overlap, a half-filled slot, an invalid time and a Save after the permission had expired. A period from 13:16 to 13:26 set `05BB` (hot water blocked) on at its start and off at its stop. No hot water charge fell inside the period, so the effect on a charge is **not** verified.
+
 ## V51 (10 December 2026, experimental, not published)
 
 - V50d with the files merged and **nothing else changed**: `thermia_itec_v51.yaml` (everything that reads, including the former research, calendar lab and RX debug packages) + `thermia_write_v51.yaml` (everything that can write: the heating and hot water settings and the calendar write) + one header, `thermia_calendar.h` (the calendar transaction and the read-only calendar text helpers). The main file pulls the write file in with `packages: write: !include thermia_write_v51.yaml`. Only the version text changed.
