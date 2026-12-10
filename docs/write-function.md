@@ -24,7 +24,7 @@ Until v41i the gateway was strictly read-only. The write build (`V41i-WRITE-IDLE
 | | Hot water mode | KOMFORT, EKO, BORTA |
 | | TOP-UP | one start pulse |
 
-Nothing else can be written. Registers not in this table (alarms, calendar, service menus, additional heat, defrost settings) are never touched. Ranges are enforced in the firmware, not only in the Home Assistant sliders.
+Nothing else can be written, with one exception: the dated hot water block periods of calendar 1 (see [Calendar](#calendar-experimental-v50c-and-v50d) below). Registers not in this table (alarms, the other calendars, service menus, additional heat, defrost settings) are never touched. Ranges are enforced in the firmware, not only in the Home Assistant sliders.
 
 ## How the protection works
 
@@ -36,6 +36,18 @@ Nothing else can be written. Registers not in this table (alarms, calendar, serv
 6. **Confirmation from the pump.** The change counts as done only when the pump itself republishes the complete page with exactly the requested value. A mismatch is reported (`READBACK_MISMATCH`), is never retried, and is meant to be checked on the pump display.
 7. **Hot water TOP-UP** is only allowed when TOP-UP is not already active and the hot water status is fresh. After one pulse the control is locked until the pump's own activity ends or the 90 s observation window has passed. If the result is uncertain (`INCONCLUSIVE`), the lock stays. From V43 it is released by itself only if TOP-UP activity was seen for that pulse, the bus has been healthy for 60 s (counted from the last gate failure), 120 s have passed since the pulse, and a fresh `0864` page shows the TOP-UP flag off. If activity was never seen, the lock stays until the ESP is restarted. While the lock is set, the other write requests are refused too.
 8. **Everything is logged** with a status text in Home Assistant (`QUEUED`, `CURRENT PAGE ACKED`, `WAITING`, `CONFIRMED`, `ABORTED`, `MISMATCH`, `DENIED`) and a separate "last denied request" text.
+
+## Calendar (experimental, V50c and V50d)
+
+The dated hot water block of calendar 1 (VARMV. BLOCK., menu TIDSINSTÄLLNING with START and STOPP date and time) can be written for **slot 1** (V50c) and **slot 2** (V50d). Weekday periods, slot 3, the other calendars and the clock cannot be written. It uses the same mailbox path as the other fields, on page `055A` (33 words), and has its own permission switch (`Tillåt testskrivning`, off after every restart, used up by every attempt). The Home Assistant actions are `calendar_apply_date_slot_1` (slot 1 only, the V50c path) and `calendar_apply_date_slots` (slot 1, slot 2 or both).
+
+1. The ESP first reads the page. A write is refused unless the panel values given in the action are exactly what the fresh read shows (empty slots are `2000-12-31 00:00`). The read must be less than 5 minutes old and the bus must have been undisturbed for 60 s.
+2. Four empty fields for a slot mean "leave this slot alone". Anything else must be four valid values, with a date that exists, a stop after the start, a start and stop that are not `31 dec 2000`, and no time between 02:00 and 02:59 on the Sunday of a clock change in Swedish time. When both slots are changed, slot 1 must stop no later than slot 2 starts. If any check fails nothing is sent.
+3. The ESP copies the page it read and changes only the start and stop words of the chosen slots. The page is sent **once**. There is no retry.
+4. For slot 1 alone the pump's first answer may hold intermediate values in the date fields. For slot 2 and for both slots every one of the 33 words must be either the old or the new value; otherwise the transaction ends.
+5. Success needs the pump's answer to match, and then a separate read of the whole page that matches all 33 words (`Bekräftad / 33 ord matchar vid separat återläsning`). If the outcome is uncertain after the send the status says so and nothing is repeated (`Utfall osäkert / kontrollera panelen`).
+
+Verified on the XT10: slot 1 on 9 December and slot 2 on 10 December 2026 (09:31, one transmission, 8 s from the request to the confirmation). The display showed exactly the written times and the other slots were untouched. **Not tried:** changing both slots in one transaction, a period that is in the future and actually blocks hot water, and other models.
 
 ## Home Assistant entities
 

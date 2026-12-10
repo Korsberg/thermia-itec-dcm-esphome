@@ -26,7 +26,7 @@ The ten runtime pages are sent in a ring, a full cycle about every 21 s. See [pr
 | 11 | Unknown (divided by 10) | unknown |
 | 16 | Condenser circulation pump flow in % (class A pump), **candidate**. Rest levels 5, 10 and 30; 64 about 10 to 60 s before the compressor starts; about 47 to 55 in heating (about 48 at 20 Hz); 63 up to 100 during hot water charging, rising through the charge; 80 in a defrost; at a stop 64, then 5, 10 or 30. It matches the OPTIMUM menu limits (MIN FLÖDE VÄRME 47, MIN FLÖDE VV 63, STARTFLÖDE CIRK. 64). **The display's "F" is lit while this word is above 10** (six observations, see below) | candidate |
 | 17 | Extra circulation pump in %, **candidate** (the Total EQ has a class A pump and an extra one): 50 in heating and at rest (TOMGÅNGSFLÖDE 50), 10 during hot water charging, 5 in a defrost (briefly, near its end; seen at the defrosts of 4 and 6 December) and briefly at a hot water start | candidate |
-| 13, 14 | Immersion heater status (`07DD` mask 0x80, `07DE` masks 0x10 and 0x08), from a forum report | candidate (never seen active) |
+| 13, 14 | Immersion heater status (`07DD` mask 0x80, `07DE` masks 0x10 and 0x08), from a forum report. `07DD` bit 7 was on from 23:25:05 to 23:30:56 on 8 December; an independent total power history showed about 2.9 kW at 23:24:45, 6.0 kW at 23:24:52 and 2.4 kW at 23:30:38. That strongly suggests the electric heater, but total power also holds other loads, so the physical step and its power are not established. `07DE` bits 4 and 3 have not been seen on | candidate (`07DD` bit 7 seen with a power step) |
 
 **The "F" on the display.** The manual describes F as flow. It is lit when `07D0` word 16 is above 10, with the compressor running or stopped: 10:49 compressor running, word 16 about 48, F lit; 12:07 stopped, 10, not lit; 12:39 running (hot water), 64, lit; 18:17 stopped, 10, not lit; about 19:00 stopped, 30, lit; 21:02 stopped, 30, lit (5 December). So it does not follow the compressor, and `0820` word 15 bit 0 (always set) and `0864` word 3 (constant) are excluded. The threshold between 10 and 30 is not known. This is the best reading so far, not proven; the sensor stays a candidate.
 
@@ -66,7 +66,7 @@ The ten runtime pages are sent in a ring, a full cycle about every 21 s. See [pr
 
 | Word | Meaning | Status |
 |---|---|---|
-| 8 | Unknown. 128 (`0x0080`) in the states observed, **0** during hot water charging (every charge seen on 5 December; it dropped shortly before the compressor frequency rose and returned when the charge ended) and during the defrosts of 4 and 6 December (seen twice) | candidate |
+| 8 | Unknown. 128 (`0x0080`) in the states observed, **0** during hot water charging (every charge seen on 5 December; it dropped shortly before the compressor frequency rose and returned when the charge ended) and during the defrosts of 4 and 6 December (seen twice). A third value, **64** (`0x0040`), appears now and then: 17 readings on 6 December around 15:24 to 15:30 while the nearest `0864` status had the heating bit set, 34 samples in the night of 8 to 9 December and 14 in the night of 9 to 10 December (against thousands of 128). Its meaning is unknown; readings are repeated samples, not events | candidate |
 | 10, high byte | seconds counter (seen during the defrost) | candidate |
 
 ### `0848`: heat demand and clock
@@ -76,7 +76,7 @@ The ten runtime pages are sent in a ring, a full cycle about every 21 s. See [pr
 | 0 | Heat demand in degree-minutes (sign inverted) | verified |
 | 1, 2 | Setpoint in brackets after TANK on DRIFTDATA (for example "TANK 26 (29)", and "TANK 22 (26)" on 3 December 2026); both words had the same value both times, so the two cannot be told apart yet | likely (two readings) |
 | 3, 4 | Always equal (41 and 42 in 3636 samples, 27 to 28 November). Probably a desired temperature; not confirmed | candidate |
-| 9 | Weighted hot water temperature: 45 to 58 in 3636 samples, always between hot water middle and top (`07D0` words 4 and 3) | candidate |
+| 9 | Weighted hot water temperature, always between hot water middle and top (`07D0` words 4 and 3). It is `floor(w x lower + (1 - w) x top)` with word 3 as top and word 4 as lower. On this pump in KOMFORT with INFL. STARTGIV. (`0422`) at 65 % it matched `floor(0.35 x word 3 + 0.65 x word 4)` in 26 417 of 26 516 samples from 3 to 10 December (99.6 %; normal rounding fits only about 83 %). The samples repeat and the pages are read at different times, so this is not independent. The formula and the setting behind it come from a reader with an iTec Eco 8 (weight in ECO mode: INFL. ECO-MODE, `0423`), see issue #34. Where the weight is set on this model in other modes is not tested | candidate (strong support) |
 | 16 to 22 | Pump clock | verified |
 
 ### `0864`: status bits
@@ -174,6 +174,16 @@ Unknown settings words: `03F1` = 40, `03F2` = 30, `03F5` = 2 on the `03E8` page;
 | 11 | weekday bitmask for DAGAR/VECKA (Monday = bit 0, Wednesday = bit 2 verified; the other days are assumed) |
 
 The default is 31-DEC-2000 00:00 (stored as day 31, month 12, year 0). The second status word of each calendar (word 97 of the 98) is the "active now" flag, shown as a star on the display. It was seen to switch on during an active DAGAR/VECKA period and off again when the period ended.
+
+**VARMV. BLOCK. (calendar 1), observed on 8 to 10 December 2026.** Three dated periods were entered on the display and read from the bus (issue #37). The records follow each other, 12 words each: slot 1 is `055A` to `0565`, slot 2 `0566` to `0571`, slot 3 `0572` to `057D`. The 33-word page `055A` holds slots 1 and 2 and the first words of slot 3, so slot 3 reaches over onto the next page (`057B`). Only slots 1 and 2 are covered by the write function (see [write-function.md](write-function.md)).
+
+| Word | Observation | Status |
+|---|---|---|
+| `05BA` | Bitmask of the slots that hold a period: 1, 3 and 7 while slots 1, 2 and 3 were created, 1 after slots 2 and 3 were reset, 0 after slot 1 was reset, 3 after slot 2 was written from Home Assistant on 10 December. After resetting slot 2 alone the last received page still showed 7, so the update after a reset is delayed or incomplete | candidate |
+| `05BB` | Active-block bits: 1, 2 and 4 were seen while slots 1, 2 and 3 were edited. During a separate dated block of 5 minutes it went on and off about five minutes apart (the logged times differed from the pump's displayed time because the clock is only sampled). Hot water was already warm, so this shows a status change, not that a needed charge was prevented | candidate |
+| Weekday word of a record | `0x000C` = Wednesday (`0x0004`) + Thursday (`0x0008`) on the display, with start 14:15 and stop 15:49 | Wednesday and Thursday verified |
+
+Caveats: a weekday-only change on the display did not always produce a fresh page on the bus. After the days were cleared and the times reset to 00:00, `05BA` was 0 while the last received weekday word still held `0x000C`. A cached weekday value must not be taken as live. A slot stays visible in the display menu even when its times are reset (`31-DEC-2000 00:00`). The pump clock is read from `0848` words 16 to 22, and a manual time correction on the display showed up there.
 
 **Concrete drying (BETONGTORKNING)** is in page `04D8` (27 words): start day, month, year - 2000, minute, hour, hysteresis, number of points, then 10 pairs of (last day, temperature). The display derives "DAG 2 - 3" from the previous pair's last day plus one. The on/off switch of the function has not been located.
 

@@ -2,6 +2,31 @@
 
 Firmware history (the YAML will be published under `esphome/`).
 
+## V50d (10 December 2026, experimental, not published)
+
+- V50c plus a second dated slot for the guarded calendar write. The new Home Assistant action `calendar_apply_date_slots` can change the dated hot water block **slot 1, slot 2 or both** in one transaction (page `055A`, 33 words). The old single-slot action for slot 1 is kept and still follows the verified path.
+- The same rules as for slot 1: the permission is off after every restart and is used up by every attempt, the panel values must match a fresh complete read of the page, the page is copied and only the start and stop fields of the chosen slot are changed, an empty slot (`31 dec 2000 00:00`) is never accepted as a new value, and nothing is retried. For slot 2 and for both slots the receipt check is stricter: every one of the 33 words must be either the old or the new value, otherwise the transaction ends. When both slots are changed, slot 1 must stop no later than slot 2 starts.
+- New diagnostic text `Thermia Kalender 2 avläst datumperiod` next to the one for slot 1. An empty slot reads as `2000-12-31 00:00`.
+- The sensor work from 7 to 9 December is only comments in the code (pump candidates, defrost, outdoor temperature, electric heater). No entity is renamed and nothing in the read-only part or in `thermia_write_controls_v50c.yaml` changed.
+- Tested on the host with the real calendar code and the UART parser compiled together with AddressSanitizer and UBSan: 20 test groups, all passed. The run on the pump started on 10 December 2026, 09:20 (build 09:20:56): 31 of 31 pages after about 2 minutes, no gate failure, no dropped or ambiguous frames.
+- **Verified on the pump:** slot 2 alone was written on 10 December at 09:31:36 (3 s to the pump's request, one transmission, separate read-back of all 33 words confirmed at 09:31:44). The display showed `KALENDER2` START 9-DEC-2026 21:11 and STOPP 21:23, slot 1 unchanged and slot 3 empty. `05BA` went from 1 to 3. **Not yet tried:** both slots in one transaction.
+
+## V50c (9 December 2026, experimental, not published)
+
+- V50b plus an explicit lab test for a dated hot water block in **calendar 1** (slot 1). A Home Assistant action reads the dated period of slot 1 (`055A`, 33 words) and writes a new one through the same mailbox path the pump uses for the online gateway. The geometry of the selector words follows an open reference for another iTec model and was checked on this XT10.
+- It is guarded like the other write fields: a separate permission switch (`Tillåt testskrivning`, off after every restart), a read first, the panel values must match the read, one transmission, no retry, and success only after a separate read-back of the whole page. The write package for the heating and hot water settings is unchanged.
+- Verified on the pump on 9 December: a slot 1 write at 20:42 was confirmed by the read-back, and slot 1 holds 19:23 to 19:52 (the display shows the same on 10 December). The status went through `Datumperiod köad`, `Sändning försökt`, `Pumpens svar matchar` and `Bekräftad / 33 ord matchar vid separat återläsning`.
+- Passive RX debug `rx_zero_lab` added: once a minute it counts valid `0x0F` requests in the stream and whether a `00` byte came before them. In the log from 9 December 16:00 to 10 December 09:25 it counted 59 466 valid requests and never saw a `00` byte in front of one (all `zero_*` and CRC counters stayed 0). It does not transmit.
+
+## V50b (8 December 2026, experimental, not published)
+
+- V50a plus new names for the two pump candidates (`07D0` word 16 and word 17), so that they no longer claim a physical pump. The write package is unchanged.
+- Running with all 31 configuration pages after start-up. In the log from 8 December 20:00 to 9 December 08:38 the RX dropped-frame and gate-failure readings were zero.
+
+## V50a (7 December 2026, experimental, not published)
+
+- V50 plus passive logging of **complete** slave `0x0A` function `0x17` frames (request and reply), only when they change and at most 120 per restart. After the limit nothing more is logged until the next restart, so a missing line is not proof that there was no traffic. See [protocol-dcm.md](docs/protocol-dcm.md) for what the frames contain.
+
 ## V50 (5 December 2026, experimental, not published)
 
 - V49 plus two read-only changes, nothing else changed (gate, ACK, write lock, TX, bus timing and protocol are as in V49): a new sensor for `07E4` word 0 as a **signed outdoor temperature in whole degrees** (candidate), and a new label for `0834` word 8 that no longer claims defrost only.
