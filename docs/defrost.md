@@ -151,3 +151,29 @@ The lowest outdoor unit temperature (`0820` word 5) in the period was -2.1 °C a
 | Back to normal | about 50 | 50 again after 2.5 min (7th) and about 4.3 min (8th and 9th) |
 
 So word 16 is 80 for the whole defrost, and word 17 drops to 5 or 10 around the end and returns to 50 after a few minutes. Both words stay candidates; this adds three observations to the pattern, not a proof.
+
+## Tenth to seventeenth defrost (8 to 10 December 2026)
+
+Eight more defrosts, read from the ESP log with V50b, V50c and V50d running (`0864` word 0 from `0000` to `0003` and back). All were during heating. The defrost counter (`0870` word 11) went from 878 to 886.
+
+| Defrost | `0864` word 0 = 3 | Length | Count (word 11) | Minutes between (word 12) | Outdoor temperature `07E4` word 0 |
+|---|---|---|---|---|---|
+| 10th | 8 Dec 16:24:05 to 16:26:15 | 2 min 10 s | 879 | 1088 | 0 |
+| 11th | 8 Dec 22:57:55 to 23:01:32 | 3 min 37 s | 880 | 245 | -4 |
+| 12th | 9 Dec 03:19:16 to 03:24:19 | 5 min 3 s | 881 | 206 | -6 to -4 |
+| 13th | 9 Dec 07:21:03 to 07:26:05 | 5 min 2 s | 882 | 226 | -5 to -3 |
+| 14th | 9 Dec 11:22:12 to 11:26:54 | 4 min 42 s | 883 | 183 | -3 to -1 |
+| 15th | 9 Dec 17:23:15 to 17:28:18 | 5 min 3 s | 884 | 216 | -2 to -1 |
+| 16th | 10 Dec 00:44:46 to 00:48:40 | 3 min 54 s | 885 | 254 | 0 to 5 |
+| 17th | 10 Dec 06:07:04 to 06:13:15 | 6 min 11 s | 886 | 227 | 0 to 1 |
+
+- **Length varies more than before.** The earlier defrosts lasted 5 min 3 s to 5 min 28 s. These range from 2 min 10 s (the 10th) to 6 min 11 s (the 17th). Why is not known.
+- **The 10th is unusual.** It was both the shortest and the one with by far the largest "minutes between" value (1088, the others 183 to 265). Word 12 is a copy of the running-time counter in word 13 (see above). What made it so large this time was not examined.
+- **Lowest outdoor temperature.** `07E4` word 0 reached -6 (raw `FFFA`) during the 12th. Over the three days it was between -6 and +5 °C. The intervals in word 12 for the other seven are 183 to 254 minutes.
+
+**Pump candidates (`07D0`).** Unchanged pattern in every defrost since 6 December:
+
+- Word 16 was 80 in the samples taken during every one of the eight defrosts.
+- Word 17 was 50 at the start in all eight. Near the end it dropped to 5 in the 13th and the 17th (as in the 9th).
+
+Both words stay candidates. Which physical pump they belong to is still open (see [hardware.md](hardware.md)).

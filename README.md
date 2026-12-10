@@ -20,7 +20,7 @@ New here? Start with [How it works, in plain words](docs/how-it-works.md).
 
 ## What it does not do
 
-- **No writes in the published firmware.** The ESP never changes a pump parameter and there are no setpoint sliders, by design: writing blind to a working heat pump can do real damage. An experimental, heavily guarded write mode exists in the author's own build and is described in [docs/write-function.md](docs/write-function.md). It is not published.
+- **No writes in the published firmware.** The ESP never changes a pump parameter and there are no setpoint sliders, by design: writing blind to a working heat pump can do real damage. An experimental, heavily guarded write mode for a fixed set of settings and for the dated hot water block periods of calendar 1 exists in the author's own build and is described in [docs/write-function.md](docs/write-function.md). It is not published.
 - No cloud, no account, no vendor app.
 
 ## Hardware

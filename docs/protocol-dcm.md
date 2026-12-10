@@ -65,6 +65,22 @@ A real communication failure is therefore the only thing that ends a session.
 
 The receiver sometimes has to resynchronise on a frame header (`RESYNC header byte=00 next=02 pending=28` in the log). Over long runs this is about 6-10 % of frames. There were 0 dropped frames and 0 CRC errors in the long runs. Changing the cable from single wires to doubled conductors (A, B and ground) made no measurable difference: about 9-10 % before and after (10 416 frames over about 25 minutes after the change, 25 453 of 255 052 frames over a night before it).
 
+## Room sensor slot 0x0A (observed 7 December 2026)
+
+The pump polls slave `0x0A` about every 4.2 s, the slot of the wall-mounted room sensor, with function `0x17` (read and write multiple registers). Since V50a the ESP logs complete request and reply frames when they change (see the [changelog](../CHANGELOG.md)). Issue #35 has the details; what was seen on this installation (room sensor 086U9563):
+
+```text
+Request, 20 °C setpoint: 0A 17 B3 B0 00 03 B3 C4 00 03 06 00 04 00 14 00 00 D5 93
+Request, 21 °C setpoint: 0A 17 B3 B0 00 03 B3 C4 00 03 06 00 04 00 15 00 00 84 53
+Reply, 20.5 °C and requested 21 °C: 0A 17 06 00 CD 00 15 00 00 6E AE
+```
+
+- The reply holds three words. The first, `0x00CD` = 205, matched the room sensor display (20.5 °C), so it is the room temperature in tenths of a degree. `080C` showed the same value shortly after.
+- The second word of the request and of the reply is the room setpoint in whole degrees. A change from 20 to 21 °C on the room sensor showed as `00 15` in the reply at 12:43:41 and in the request four seconds later; back to 20 °C as `00 14` (12:44:23 and 12:44:28). A change from the iPhone through the guarded write (20 to 19 °C) was confirmed by the pump at 12:48:49 and the request held `00 13` at 12:48:52.
+- The reply word went back to `00 00` after one change, which looks like a transient request. Its meaning is not established.
+- The first data word of the request is a candidate for the **outdoor temperature**: it held 4 when the room sensor showed 4 °C outdoors, and `00 FA` (signed low byte -6) on the morning of 9 December while `07D0` word 10 went from -5 to -6 within a page cycle. These are not simultaneous photographs.
+- The occasional exception frame from `0x0A` (see [troubleshooting.md](troubleshooting.md)) is not explained by these frames.
+
 ## Open questions
 
 - Which 5 bytes were pending in the UART when the gate failed on page `0820` (`uart=5`, `pending=0`, `drops=0`) on 25 November at 10:04. The log shows the count but not the content; later firmware will log the bytes.
