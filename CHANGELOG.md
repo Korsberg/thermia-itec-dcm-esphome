@@ -2,6 +2,18 @@
 
 Firmware history (the YAML will be published under `esphome/`).
 
+## Firmware status (13 December 2026)
+
+This section tracks experimental builds on one iTec XT10 Total EQ installation. The public repository continues to document the read-only integration.
+
+| Build | Status | What has been verified |
+| --- | --- | --- |
+| **V62** | Running on the test installation | The gateway retained the session at both edges of a five-minute Sunday heat reduction in the fourth slot. The active mask went `0000 → 0008 → 0000`, and the reported system supply target went `30 → 27 → 30 °C`. The room sensor continued to report a displayed setpoint of 21 °C. All 31 configuration pages remained available, runtime acknowledgements increased and no active alarm or dropped frame was observed. |
+| **V63** | ESP32-S3 build verified, awaiting an installation test | Native Home Assistant date/time fields for dated hot water block and heat reduction entries, read-only display of the fourth heat reduction slot, and status for calendar readback age and ordinary settings write locks. The Home Assistant date/time round trip and saving on the pump still need a live test. |
+| **V64** | Planned | Guarded Home Assistant editing of the weekly heat reduction schedule in slots 3 and 4, with overlap checks across all four slots and confirmation by a separate read-back. |
+
+V62 confirmed ordinary room setpoint writes before a heat-reduction transition. A manual write after a healthy read following a transition remains a separate test. Calendar writes still require a fresh handshake after that transition in the experimental build. Weekly editing for the hot water block is a later task.
+
 ## V52 (10 December 2026, experimental, not published)
 
 - V51 plus a calendar Save that lives entirely in the firmware: four text fields for the new periods and one Save button, no Home Assistant script. Save reads the calendar again and compares it with the periods the card last showed before it writes (one transmission, no retry, success only after the separate read-back of all 33 words). Right after a restart it only reads. The permission switch can be turned on without an earlier read, expires after five minutes and is checked again immediately before the send. Changing one slot is refused if it overlaps the other.
