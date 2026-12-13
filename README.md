@@ -8,6 +8,8 @@ An emulation of the Thermia online gateway (DCM) for the **Thermia iTec XT10** a
 
 New here? Start with [How it works, in plain words](docs/how-it-works.md).
 
+**Firmware status:** V62 is running on the test installation, V63 has passed an ESPHome build, and V64 is planned. See [field results and next steps](CHANGELOG.md#firmware-status-13-december-2026).
+
 [Open the interactive 3D demo](https://korsberg.github.io/thermia-itec-dcm-esphome/) to try heating, hot water, top-up, defrost and idle with simulated data.
 
 ![Home Assistant dashboard, overview (V51)](docs/images/dashboard-compact-v51.png)
@@ -104,7 +106,7 @@ The author's own build can also change a small, fixed set of heating and hot wat
 
 ![Home Assistant dashboard, write control (V51)](docs/images/dashboard-write-controls-v51.png)
 
-The current build, V52 (10 December 2026), also writes the dated hot water block periods of calendar 1, slots 1 and 2. The whole Save is in the firmware: four date fields and a Save button on the card. Save reads the calendar again and compares it with the periods you saw before it writes (one transmission, success only after a separate read-back of all 33 words of the calendar page). Right after a restart it only reads.
+The experimental V52 build (10 December 2026) introduced writing the dated hot water block periods of calendar 1, slots 1 and 2. The whole Save is in the firmware: four date fields and a Save button on the card. Save reads the calendar again and compares it with the periods you saw before it writes (one transmission, success only after a separate read-back of all 33 words of the calendar page). Right after a restart it only reads.
 
 ![Home Assistant, calendar card (V52)](docs/images/calendar-card-v52.png)
 
