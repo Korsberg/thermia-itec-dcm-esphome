@@ -8,6 +8,8 @@ An emulation of the Thermia online gateway (DCM) for the **Thermia iTec XT10** a
 
 New here? Start with [How it works, in plain words](docs/how-it-works.md).
 
+[Open the interactive 3D demo](https://korsberg.github.io/thermia-itec-dcm-esphome/) to try heating, hot water, top-up, defrost and idle with simulated data.
+
 ![Home Assistant dashboard, overview (V51)](docs/images/dashboard-compact-v51.png)
 
 ## What it does
