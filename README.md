@@ -8,7 +8,7 @@ An emulation of the Thermia online gateway (DCM) for the **Thermia iTec XT10** a
 
 New here? Start with [How it works, in plain words](docs/how-it-works.md).
 
-**Firmware status:** V62 is running on the test installation, V63 has passed an ESPHome build, and V64 is planned. See [field results and next steps](CHANGELOG.md#firmware-status-13-december-2026).
+**Firmware status:** The experimental V65 build is running on the test installation. Weekly edits in slots 3 and 4 for both calendars have been verified by controller readback. V66 has compiled and awaits field testing. See the [14 December field results](CHANGELOG.md#firmware-status-14-december-2026).
 
 [Open the interactive 3D demo](https://korsberg.github.io/thermia-itec-dcm-esphome/) to try heating, hot water, top-up, defrost and idle with simulated data.
 
