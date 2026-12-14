@@ -2,6 +2,15 @@
 
 Firmware history (the YAML will be published under `esphome/`).
 
+## Firmware status (14 December 2026)
+
+Field results from one Thermia iTec XT10 Total EQ installation using experimental firmware.
+
+- **V62:** The pump started and ended a weekly heat reduction automatically. The gateway retained the session at both transitions, and a manual room setpoint change and restoration during the period matched the controller readback.
+- **V64:** Home Assistant date/time saves for hot water blocking and heat reduction were verified by separate controller readback. The pump set and cleared the respective active flags during the dated schedules.
+- **V65:** Edits to existing weekly slots 3 and 4, for both hot water blocking and heat reduction, were saved and verified by separate controller readback. An additional timed run of a hot water weekly slot is scheduled to check its automatic start and stop. The effect on an actual hot water charge remains to be verified.
+- **V66:** The experimental candidate compiled successfully. It adds pause and reactivation for weekly entries and readback of both hot water weekly slots. Live testing is pending.
+
 ## Firmware status (13 December 2026)
 
 This section tracks experimental builds on one iTec XT10 Total EQ installation. The public repository continues to document the read-only integration.
