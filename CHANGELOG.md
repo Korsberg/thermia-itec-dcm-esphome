@@ -2,6 +2,14 @@
 
 Firmware history (the YAML will be published under `esphome/`).
 
+## Firmware status (15 December 2026)
+
+Field results from the experimental V70 build on one Thermia iTec XT10 Total EQ installation. The public integration remains read-only.
+
+- **Weekly scheduling:** Home Assistant created a new hot-water block and a new heat reduction in the next free slots. The pump confirmed both entries on separate readback, and each next-free slot advanced. Both test entries were then paused. Readback confirmed that their times were retained and their slots remained occupied.
+- **Manual pump clock sync:** A pump clock deliberately set a little over two minutes ahead was adjusted using local time from Home Assistant. The pump readback confirmed the new time was within one minute. A separate check with a deviation of about 29 seconds skipped the write as intended.
+- **Still open:** In one test, a request to refresh the Home Assistant time reference timed out after the reference exceeded the 15-minute limit. The attempt ended before any pump clock write. The clock correction was verified after the reference was refreshed. This entry documents field results for the private experimental build.
+
 ## Firmware status (14 December 2026)
 
 Field results from one Thermia iTec XT10 Total EQ installation using experimental firmware.
