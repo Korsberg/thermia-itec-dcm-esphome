@@ -2,13 +2,21 @@
 
 Firmware history (the YAML will be published under `esphome/`).
 
+## Firmware status (16 December 2026)
+
+Field results from private experimental builds on one Thermia iTec XT10 Total EQ installation. The public integration remains read-only.
+
+- **V70 calendar and session continuity.** The gateway kept its session when the scheduled heat reduction ended. Home Assistant then created a weekly hot-water block in the next free slot. Separate controller readback confirmed the entry and the next free slot advancing. The new test entry was paused and read back again.
+- **V71 automatic time reference.** The gateway requested time from Home Assistant every five minutes with the ESPHome log client connected. The reference continued to update without a reconnect. These refreshes sent no clock writes to the pump.
+- **V71 manual clock button.** When the manual button was pressed, the pump was about 31 seconds behind Home Assistant. The pump clock was left unchanged and the temporary write permission turned off. A manual clock correction above one minute was previously verified on V70. An expired-reference button test and a larger correction remain to be tested on V71.
+
 ## Firmware status (15 December 2026)
 
 Field results from the experimental V70 build on one Thermia iTec XT10 Total EQ installation. The public integration remains read-only.
 
 - **Weekly scheduling:** Home Assistant created a new hot-water block and a new heat reduction in the next free slots. The pump confirmed both entries on separate readback, and each next-free slot advanced. Both test entries were then paused. Readback confirmed that their times were retained and their slots remained occupied.
 - **Manual pump clock sync:** A pump clock deliberately set a little over two minutes ahead was adjusted using local time from Home Assistant. The pump readback confirmed the new time was within one minute. A separate check with a deviation of about 29 seconds skipped the write as intended.
-- **Still open:** In one test, a request to refresh the Home Assistant time reference timed out after the reference exceeded the 15-minute limit. The attempt ended before any pump clock write. The clock correction was verified after the reference was refreshed. This entry documents field results for the private experimental build.
+- **Stale reference observed on V70:** A request to refresh the Home Assistant time reference timed out after it exceeded the 15-minute limit. The attempt ended before any pump clock write. Clock correction was verified after the reference was refreshed. The 16 December entry records the follow-up in V71.
 
 ## Firmware status (14 December 2026)
 
