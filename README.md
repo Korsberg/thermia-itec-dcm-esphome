@@ -2,7 +2,7 @@
 
 [![Donate with PayPal](https://img.shields.io/badge/Donate-PayPal-00457C?style=for-the-badge&logo=paypal&logoColor=white)](https://www.paypal.me/peterssm)
 
-An emulation of the Thermia online gateway (DCM) for the **Thermia iTec XT10** air/water heat pump, running on an **ESP32-S3** with an RS485 transceiver and **ESPHome**. It lets Home Assistant read the heat pump's runtime values and menu settings locally, without the cloud. The published firmware is read-only and never writes anything to the pump; an experimental, guarded write mode is described separately in [docs/write-function.md](docs/write-function.md).
+An emulation of the Thermia online gateway (DCM) for the **Thermia iTec XT10** air/water heat pump, running on an **ESP32-S3** with an RS485 transceiver and **ESPHome**. It lets Home Assistant read the heat pump's runtime values and menu settings locally, without the cloud. The firmware is not yet published. The author's experimental build also supports guarded writes, described in [docs/write-function.md](docs/write-function.md).
 
 > **Status: work in progress.** The ESP answers the pump's gateway handshake automatically after every pump start and then reads the pump continuously. Most sensors are verified against the pump display, and most settings were verified by changing the value on the display one step and watching which register moved. The rest are marked as candidates, see [docs/sensors.md](docs/sensors.md). The handshake code is not published yet.
 
@@ -22,10 +22,8 @@ New here? Start with [How it works, in plain words](docs/how-it-works.md).
 - **Settings follow the display live.** When a value is changed on the pump display, the pump re-sends the configuration page and the ESP ACKs it (transport level only), so Home Assistant shows the new setting within seconds.
 - Reports the ESP32-S3's own health (heap, PSRAM, Wi-Fi, uptime, bus and gateway state) for a "system status" view.
 
-## What it does not do
-
-- **No writes in the published firmware.** The ESP never changes a pump parameter and there are no setpoint sliders, by design: writing blind to a working heat pump can do real damage. An experimental, heavily guarded write mode for a fixed set of settings and for the dated hot water block periods of calendar 1 exists in the author's own build and is described in [docs/write-function.md](docs/write-function.md). It is not published.
-- No cloud, no account, no vendor app.
+- The author's experimental build can write selected settings, calendar periods and the pump clock through guarded controls. The firmware is not published yet; see [docs/write-function.md](docs/write-function.md) for details and limitations.
+- Operates locally without a cloud service or vendor app.
 
 ## Hardware
 
@@ -145,7 +143,7 @@ The dashboard YAML, the flow card and the status view will be added under `homea
 
 ## Safety
 
-This is an independent hobby project and is not affiliated with Thermia. Use it at your own risk. It only reads, but it does connect a custom device to your pump's service bus.
+This is an independent hobby project and is not affiliated with Thermia. Use it at your own risk. The experimental build can write to the pump and connects a custom device to its service bus.
 
 ## Support
 
