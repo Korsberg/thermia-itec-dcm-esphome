@@ -8,7 +8,7 @@ An emulation of the Thermia online gateway (DCM) for the **Thermia iTec XT10** a
 
 New here? Start with [How it works, in plain words](docs/how-it-works.md).
 
-**Firmware status:** The private experimental V71 build refreshed its Home Assistant time reference with the log client connected and left the pump clock unchanged when it was within one minute. Earlier field testing on V70 also confirmed weekly hot-water scheduling after a heat-reduction transition. See the [16 December field results](CHANGELOG.md#firmware-status-16-december-2026).
+**Firmware status:** The private experimental V72 build has run since 16 December with no dropped frames, no refused writes and no active alarm, and the gateway kept its session through every scheduled heat-reduction edge. V72 adds a read-only hot-water phase indication; the first real charge on this build is still to be checked. Earlier field testing on V70 and V71 confirmed weekly calendar scheduling and the manual clock check. See the [17 December field results](CHANGELOG.md#firmware-status-17-december-2026).
 
 [Open the interactive 3D demo](https://korsberg.github.io/thermia-itec-dcm-esphome/) to try heating, hot water, top-up, defrost and idle with simulated data.
 
