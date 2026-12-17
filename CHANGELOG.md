@@ -2,6 +2,15 @@
 
 Firmware history (the YAML will be published under `esphome/`).
 
+## Firmware status (17 December 2026)
+
+Field results from private experimental builds on one Thermia iTec XT10 Total EQ installation. The public integration remains read-only.
+
+- **V72 running since 16 December.** V72 adds a read-only hot-water phase indication (idle, preparing, charging, after-run, finishing) computed from the valve, demand, compressor and defrost signals, and shows the first word of the alarm history records as a raw word instead of a code. Everything else is unchanged from V71.
+- **Stable bus and session.** From the V72 flash to 17 December the log shows no dropped and no ambiguous frames, no refused writes and no active alarm. Every scheduled heat-reduction edge (06:30 and 11:00 on weekdays) was followed by a healthy session within 25 to 35 seconds.
+- **Offline checks.** The calendar logic was simulated with 120 000 creation and 74 564 edit cases, including all eight slots full, against a minute-by-minute reference; no overlapping or active period was accepted. The phase logic matched an independent model over four million random steps and reproduced seven real hot-water charges from the logs.
+- **Still open on V72.** The phase indication has not yet seen a charge since the flash. Writes of setback temperature, hot water mode and STOPP after a calendar transition are not yet confirmed (the room setpoint is). The pump clock stood about 29 seconds ahead before a sync and about 31 seconds behind after it, which fits a pump that keeps its own seconds when the time is set; this is a hypothesis.
+
 ## Firmware status (16 December 2026)
 
 Field results from private experimental builds on one Thermia iTec XT10 Total EQ installation. The public integration remains read-only.
