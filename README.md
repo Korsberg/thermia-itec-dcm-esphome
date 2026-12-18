@@ -8,9 +8,9 @@ An emulation of the Thermia online gateway (DCM) for the **Thermia iTec XT10** a
 
 New here? Start with [How it works, in plain words](docs/how-it-works.md).
 
-**Upcoming V75a.** The private firmware candidate improves weekly calendar handling, adds a Home Assistant button to reread both calendars, and gives more detail about past alarms. **Alarm-history entries 9–10 are experimental.** They rely on observations held in the ESP’s RAM and may show only a possible hour or insufficient history. A restart clears those observations. [V75a changes and test results](CHANGELOG.md#v75a-upcoming).
+**V75a field trial · 18 December 2026.** The private build is running on an iTec XT10 with Total EQ for a planned minimum of 24 hours. The gateway received all 31 configuration pages and all ten runtime page types. Home Assistant successfully reread both calendars, and the panel tests confirmed that slots 5–8 were available again.
 
-**Firmware status:** The private experimental V72 build has run since 16 December with no dropped frames, no refused writes and no active alarm, and the gateway kept its session through every scheduled heat-reduction edge. V72 adds a read-only hot-water phase indication; the first real charge on this build is still to be checked. Earlier field testing on V70 and V71 confirmed weekly calendar scheduling and the manual clock check. See the [17 December field results](CHANGELOG.md#firmware-status-17-december-2026).
+**Alarm-history entries 9–10 are experimental.** The ESP uses earlier observations held in RAM. A restart clears those observations. [V75a changes and field results](CHANGELOG.md#v75a-field-trial-18-december-2026).
 
 [Open the interactive 3D demo](https://korsberg.github.io/thermia-itec-dcm-esphome/) to try heating, hot water, top-up, defrost and idle with simulated data.
 
