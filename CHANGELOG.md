@@ -2,15 +2,18 @@
 
 Firmware history (the YAML will be published under `esphome/`).
 
-## V75a (upcoming)
+## V75a field trial (18 December 2026)
 
-V75a is a private firmware candidate for the iTec XT10 with Total EQ.
+The private V75a build is running on one Thermia iTec XT10 with Total EQ. The field trial started on 18 December and is planned to run for at least 24 hours.
 
 - **Weekly schedules.** New weekly periods use slots 3–8, leaving slots 1–2 for dated periods. The gateway recognises a slot cleared on the panel by checking all twelve words and its programming bit. When a hot-water period in slot 6 starts at midnight and the first page already matches, the gateway rereads the calendar with the first changed page last. It stops before writing if the calendar changes during that read.
 - **Calendar diagnostics.** The Home Assistant button **Thermia Läs kalendrarna** reads both the hot-water and heat-reduction calendars. It shows the local completion time when available, or how many pages arrived and why the read stopped. **Thermia Kalenderhinder** shows the age of each calendar’s programming mask and flags newer period data.
 - **Alarm history.** In the reviewed log, entries 1–5 contained raw value 44, consistent with the panel message `KOMM.FEL ONLINE/LINK`. For entries 6–8 the candidate displays the recorded time and leaves the alarm type unknown. Word 35 is never interpreted as an alarm code.
 - **Entries 9–10 are experimental.** The ESP estimates older entries by comparing successive alarm-history pages in RAM. A restart clears that evidence. On replay, entry 9 showed a possible hour of 14 with the date unknown, and entry 10 showed insufficient history.
-- **Testing.** All 8 C++ tests passed with ASan/UBSan, and all 17 Python tests passed, including log replay. An isolated ESP32-S3 build succeeded with test credentials. Field verification of the candidate is pending.
+- **Testing.** All 8 C++ tests passed with ASan/UBSan, and all 17 Python tests passed, including log replay. An isolated ESP32-S3 build succeeded with test credentials.
+- **First field results.** ESPHome 2026.12.1 built V75a. The gateway reconnected, received all 31 configuration pages and acknowledged all ten runtime page types. The log showed zero dropped frames through 17:06 CET. A manual read of both calendars completed at 16:52.
+- **Panel test.** Clearing heat-reduction slot 7 also freed slot 6, which had already been set to 00:00–00:00 with no weekdays. Clearing slot 5 then made it the next free slot. Slot 4 stayed active throughout the test.
+- **Still to verify.** Recovery after the scheduled 20:30 heat-reduction transition, the next hot-water cycle, overnight stability and any defrost cycle that occurs during the trial.
 
 ## Firmware status (17 December 2026)
 
