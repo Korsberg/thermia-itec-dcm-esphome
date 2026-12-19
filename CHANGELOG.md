@@ -2,6 +2,16 @@
 
 Firmware history (the YAML will be published under `esphome/`).
 
+## V76a and V77a (19 December 2026)
+
+Both builds are private and passive: they add no bus requests and leave the calendar, clock-sync and write code unchanged.
+
+- **V75a result.** From 18 December 16:43 to 19 December 09:33 the gateway received more than 300 000 frames with no dropped or ambiguous frames and no `ABORT`, `UNKNOWN_FC03` or `REQUEST_DENIED`. The end of a heat-reduction period kept the session (probe after about 3 s, healthy after about 24 s). After slots were cleared on the panel the pump released the programming bit with a delay, in some cases only when a later panel edit followed. A tool that empties a slot therefore cannot assume that the bit is released immediately.
+- **V76a, alarm history provenance.** Entries 9–10 are rebuilt from successive `0884` pages together with the hour held in the last words of the page. The rebuilt rows are kept in a small flash cache that expires after 24 hours. Eleven diagnostic sensors show page metadata, the registers after the eight records, alarm signals and resynchronisation counters.
+- **V77a, persistent archive.** The ESP keeps up to 50 alarm-history rows in flash, newest first, with an integrity check and duplicate protection. The archive stores at most the largest number of rows seen at the same time for an hour, so it is not a count of separate faults. Alarm types stay unknown: the raw value 44 is shown as a possible `KOMM.FEL ONLINE/LINK`, but earlier logs show the same value on `HUB-KORT` entries, so it does not identify the type. An optional private import, tied to one gateway and one first-start page match, can fill the archive and entries 9–10 from earlier logs. Six diagnostic text sensors show the archive status and its content, and a Home Assistant card can export the archive as a file.
+- **Raw word 41.** In earlier logs 41 appears only on a few rows and sometimes shifts by a different number of steps than the time fields. It is therefore treated as an unexplained raw word, and nothing is classified automatically as a confirmed operating fault.
+- **Verification.** 36 offline test programs pass, including replays of tens of thousands of real alarm pages, a full archive, corrupted flash words and a simulated restart. The first hours of V77a on the reference unit showed the expected archive and history, no errors and unchanged bus counters. Pending: reading the archive back after a real restart, the export button in a real Home Assistant client and longer-term memory use.
+
 ## V75a field trial (18 December 2026)
 
 The private V75a build is running on one Thermia iTec XT10 with Total EQ. The field trial started on 18 December and is planned to run for at least 24 hours.
