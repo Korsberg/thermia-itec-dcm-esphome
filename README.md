@@ -8,9 +8,9 @@ An emulation of the Thermia online gateway (DCM) for the **Thermia iTec XT10** a
 
 New here? Start with [How it works, in plain words](docs/how-it-works.md).
 
-**V75a field trial · 18 December 2026.** The private build is running on an iTec XT10 with Total EQ for a planned minimum of 24 hours. The gateway received all 31 configuration pages and all ten runtime page types. Home Assistant successfully reread both calendars, and the panel tests confirmed that slots 5–8 were available again.
+**Field status · 19 December 2026.** The private V75a build ran on an iTec XT10 with Total EQ from 18 December 16:43 to 19 December 09:33 with no dropped or ambiguous frames and no refused or aborted transactions. Home Assistant reread both calendars, and panel tests confirmed that heat-reduction slots 5–8 were available again after clearing them on the panel. V76a (09:33) and V77a (11:59) have run since, with the same clean bus counters. V77a keeps a persistent alarm archive in the ESP32's flash; reading it back after a real restart is still to be verified. See the [changelog](CHANGELOG.md#v76a-and-v77a-19-december-2026).
 
-**Alarm-history entries 9–10 are experimental.** The ESP uses earlier observations held in RAM. A restart clears those observations. [V75a changes and field results](CHANGELOG.md#v75a-field-trial-18-december-2026).
+**Alarm-history entries 9–10 remain experimental.** Page `0884` carries only eight records, so the older two are rebuilt from successive pages and, in the latest private build, from a persistent archive. Their alarm type stays unknown. [Details](docs/alarms.md#alarm-history-0884).
 
 [Open the interactive 3D demo](https://korsberg.github.io/thermia-itec-dcm-esphome/) to try heating, hot water, top-up, defrost and idle with simulated data.
 

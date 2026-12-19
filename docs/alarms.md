@@ -91,6 +91,7 @@ All five photographed times (entries 2, 3, 4, 6 and 8) match. Entry 10 cannot be
 ### What is not known
 
 - **Word 0 of a record is not the event type.** Its value is `0x2C` for entries 1, 3 and 4, which read ONLINE/LINK, HUB-KORT and HUB-KORT, so the same value covers both texts. The value `0x29` occurs for entries 2 and 5 (both ONLINE/LINK), too few to say anything. One record changed from `0x29` to `0x2C` within two minutes. In records 6, 7 and 8 the first word was the same in all 14 list states captured (`0x01A9` and `0x001E` in 7 and 8; a seconds-like counter in 6), whatever record sat there. Its meaning is unknown.
+- **Update 19 December 2026.** In the logs reviewed so far the 60 words hold eight seven-word records followed by four words (2236–2239). The last of them held an hour that matched the hour of the ninth panel entry. The older entries 9 and 10 can therefore not be read from the page. The firmware can only rebuild them from earlier pages or from a log taken while they were still on the page, and it marks them as reconstructed with an unknown type.
 - **Where entries 9 and 10 are stored.** Hypotheses, none proven:
   1. The history is 10 records of 7 words (70 words), and the page carries only the first 60.
   2. The type of an event is in the missing words or on another page.
