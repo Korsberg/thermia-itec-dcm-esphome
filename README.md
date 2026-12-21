@@ -8,6 +8,8 @@ An emulation of the Thermia online gateway (DCM) for the **Thermia iTec XT10** a
 
 New here? Start with [How it works, in plain words](docs/how-it-works.md).
 
+**V78 is frozen for field testing.** V77a continues to run on the reference pump. The planned trial is after 11:00 local time on 22 December. V78 adds hot-water cycle history, bus recovery and memory diagnostics. All 44 test programs passed. [Frozen candidate and field checks](CHANGELOG.md#v78-frozen-candidate-21-december-2026).
+
 **Field status · 19 December 2026.** The private V75a build ran on an iTec XT10 with Total EQ from 18 December 16:43 to 19 December 09:33 with no dropped or ambiguous frames and no refused or aborted transactions. Home Assistant reread both calendars, and panel tests confirmed that heat-reduction slots 5–8 were available again after clearing them on the panel. V76a (09:33) and V77a (11:59) have run since, with the same clean bus counters. V77a keeps a persistent alarm archive in the ESP32's flash; reading it back after a real restart is still to be verified. See the [changelog](CHANGELOG.md#v76a-and-v77a-19-december-2026).
 
 **Alarm-history entries 9–10 remain experimental.** Page `0884` carries only eight records, so the older two are rebuilt from successive pages and, in the latest private build, from a persistent archive. Their alarm type stays unknown. [Details](docs/alarms.md#alarm-history-0884).
