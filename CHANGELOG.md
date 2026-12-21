@@ -2,6 +2,15 @@
 
 Firmware history (the YAML will be published under `esphome/`).
 
+## V78 frozen candidate (21 December 2026)
+
+V77a runs on the reference installation. V78 is frozen for a field trial planned after 11:00 local time on 22 December.
+
+- Hot-water diagnostics track valve switching, preparation, charging, defrost and after-run. The dashboard shows the ten latest complete cycles and rolling 24-hour totals. A gap longer than 30 seconds between compressor samples marks the observation incomplete. The next F sample establishes the current state without recording an inferred transition.
+- Bus diagnostics report session health and the latest and longest recovery after `04A6`. Other additions include circulation-pump averages by operating mode, free internal memory over 24 hours, and hot-water demand during a calendar block. A renewed block requires fresh demand data. Alarm-history entries 9–10 remain experimental.
+- All 44 offline test programs passed. Replaying 114,479 pages from 11–21 December at 50 sampling offsets gave 13 complete hot-water cycles, one defrost during charging and zero interrupted observations at every offset. One further charge lacked an observed preceding idle state. The ESP32-S3 build passed with ESPHome 2026.10.2 and test credentials.
+- Field checks cover archive recovery after restart, Home Assistant entities, the first hot-water cycle, session recovery at the next schedule boundary and free memory after 24 hours. Panel confirmation of F lit, TOP-UP and demand during a real block await natural events.
+
 ## V76a and V77a (19 December 2026)
 
 Both builds are private and passive: they add no bus requests and leave the calendar, clock-sync and write code unchanged.
