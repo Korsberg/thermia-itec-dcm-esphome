@@ -2,48 +2,59 @@
 
 [![Donate with PayPal](https://img.shields.io/badge/Donate-PayPal-00457C?style=for-the-badge&logo=paypal&logoColor=white)](https://www.paypal.me/peterssm)
 
-An emulation of the Thermia online gateway (DCM) for the **Thermia iTec XT10** air/water heat pump, running on an **ESP32-S3** with an RS485 transceiver and **ESPHome**. It lets Home Assistant read the heat pump's runtime values and menu settings locally, without the cloud. The firmware is not yet published. The author's experimental build also supports guarded writes, described in [docs/write-function.md](docs/write-function.md).
+A local emulation of the Thermia online gateway (DCM) for the **Thermia iTec XT10** air/water heat pump, running on an **ESP32-S3** with an RS485 transceiver and **ESPHome**. Home Assistant reads the pump's runtime values and menu settings over the pump's own service bus, without a cloud service or vendor app. A small set of settings and calendar periods can also be written through guarded controls.
 
-> **Status: work in progress.** The ESP answers the pump's gateway handshake automatically after every pump start and then reads the pump continuously. Most sensors are verified against the pump display, and most settings were verified by changing the value on the display one step and watching which register moved. The rest are marked as candidates, see [docs/sensors.md](docs/sensors.md). The handshake code is not published yet.
+> **Current version: V80a (25 December 2026), release candidate in preparation.** V80a compiles for the ESP32-S3 and its host tests pass. Long-term field verification on the reference pump is still in progress, so treat the new V80a diagnostics as unverified. The firmware source and the handshake code are **not yet published** in this repository.
 
-New here? Start with [How it works, in plain words](docs/how-it-works.md).
+New here? Start with [How it works, in plain words](docs/how-it-works.md). Everything new in this version is described in [docs/v80a.md](docs/v80a.md).
 
-**V78 is frozen for field testing.** V77a continues to run on the reference pump. The planned trial is after 11:00 local time on 22 December. V78 adds hot-water cycle history, bus recovery and memory diagnostics. All 44 test programs passed. [Frozen candidate and field checks](CHANGELOG.md#v78-frozen-candidate-21-december-2026).
+## Highlights in V80a
 
-**Field status · 19 December 2026.** The private V75a build ran on an iTec XT10 with Total EQ from 18 December 16:43 to 19 December 09:33 with no dropped or ambiguous frames and no refused or aborted transactions. Home Assistant reread both calendars, and panel tests confirmed that heat-reduction slots 5–8 were available again after clearing them on the panel. V76a (09:33) and V77a (11:59) have run since, with the same clean bus counters. V77a keeps a persistent alarm archive in the ESP32's flash; reading it back after a real restart is still to be verified. See the [changelog](CHANGELOG.md#v76a-and-v77a-19-december-2026).
+| Feature | What you get |
+|---|---|
+| **PSRAM history (about 401 kB)** | Allocated once, from external RAM only: 7 days of pump-signal minutes, 24 hours of compressor minutes and a ring of the 4 096 latest events. Without PSRAM this history switches itself off and internal memory is not used instead. |
+| **24 h / 7 d operating statistics** | Circulation-pump averages for heating, hot water and defrost; compressor starts, run time, duty, mean frequency, observed share and standstill; defrost count, last and mean length. |
+| **Alarm history, rows 9 and 10** | The pump's `0884` page holds eight rows. Rows 9 and 10 are reconstructed from successive pages and a persistent archive of up to 50 rows. *Experimental.* |
+| **Bus monitoring** | Latest and longest gap without a successful local transmission, resync share without the expected zero byte, and raw `0884` logging. |
+| **Restart reason** | Tells power-on, OTA, other software restart, crash, watchdog and brown-out apart. |
+| **Hot water episodes** | Records short compressor runs for hot water during a defrost that are not followed as a normal charge. |
+| **Persistent summary** | The ten latest hot water cycles and defrosts, recent events and the alarm archive survive a restart; archive writes are counted. |
+| **Official Home Assistant dashboard** | Nine views, built only on entities from this firmware. See [homeassistant/](homeassistant/README.md). |
+| **Guarded writes** | Heating and hot water settings, dated and weekly calendar periods and the pump clock. Off after every restart. See [docs/write-function.md](docs/write-function.md). |
 
-**Alarm-history entries 9–10 remain experimental.** Page `0884` carries only eight records, so the older two are rebuilt from successive pages and, in the latest private build, from a persistent archive. Their alarm type stays unknown. [Details](docs/alarms.md#alarm-history-0884).
+The PSRAM buffers are volatile: the event ring and the 24 h / 7 d statistics start over after a restart. Only the summary and the alarm archive are kept in flash.
 
-[Open the interactive 3D demo](https://korsberg.github.io/thermia-itec-dcm-esphome/) to try heating, hot water, top-up, defrost and idle with simulated data.
-
-![Home Assistant dashboard, overview (V51)](docs/images/dashboard-compact-v51.png)
+<!-- SCREENSHOT 1: V80a dashboard, "Översikt" view -> docs/images/dashboard-v80a-overview.png -->
 
 ## What it does
 
-- Answers the pump's gateway challenge on slave address `0x0F` (RS485, 9600 baud, 8E1), automatically after each pump start, with no button press and no time limit.
-- Acknowledges the 31 configuration pages the pump exports at start-up, the ten runtime pages that follow, any configuration page the pump re-sends after a setting change, and answers the `0708` mailbox. All acknowledgements are transport-level only.
-- Decodes the received pages into Home Assistant sensors named like the pump's display menus (VARMVATTEN, VÄRME, TILLSATS, OPTIMUM, INFO UTEDEL, INSTALLATION, KALENDER and others).
-- **Settings follow the display live.** When a value is changed on the pump display, the pump re-sends the configuration page and the ESP ACKs it (transport level only), so Home Assistant shows the new setting within seconds.
-- Reports the ESP32-S3's own health (heap, PSRAM, Wi-Fi, uptime, bus and gateway state) for a "system status" view.
+- Answers the pump's gateway challenge on slave address `0x0F` (RS485, 9600 baud, 8E1) after each pump start. No button press is needed.
+- Acknowledges the 31 configuration pages exported at start-up, the ten runtime pages that follow, any configuration page re-sent after a setting change, and answers the `0708` mailbox. These acknowledgements are transport-level only.
+- Decodes the pages into Home Assistant entities named after the pump's display menus.
+- Follows settings changed on the pump display within seconds.
+- Reports the ESP32-S3's own health (heap, PSRAM, Wi-Fi, uptime, bus and gateway state).
 
-- The author's experimental build can write selected settings, calendar periods and the pump clock through guarded controls. The firmware is not published yet; see [docs/write-function.md](docs/write-function.md) for details and limitations.
-- Operates locally without a cloud service or vendor app.
+Entity names in the firmware are mostly Swedish, following the pump's Swedish menus. Some names still carry `kandidat` (candidate) or `LAB`; see [docs/sensors.md](docs/sensors.md).
+
+![Thermia display with the DCM symbol](docs/images/thermia-display.png)
 
 ## Hardware
 
 | Part | Notes |
 |---|---|
-| ESP32-S3 DevKitC-1 N16R8 | UART on GPIO17 (TX), GPIO18 (RX) |
-| DollaTek 5 V MAX485 / RS485 module (TTL to RS-485) | DE/RE on GPIO21 |
-| 3 x 4.7 kOhm resistors | voltage divider on RO, see below |
-| Thermia iTec XT10 with Total EQ | display firmware CM930 2.4.0, COMM.KIT 2310 1801, MAIN MICOM 2207 601 |
+| ESP32-S3 DevKitC-1 **N16R8** | 16 MB flash and 8 MB octal PSRAM. UART on GPIO17 (TX) and GPIO18 (RX). |
+| 5 V MAX485 / RS485 module (TTL to RS-485), e.g. DollaTek | DE/RE on GPIO21 |
+| 3 × 4.7 kΩ resistors | voltage divider on RO, see below |
+| Thermia iTec XT10 with Total EQ | tested with display firmware CM930 2.4.0 |
+
+**Why N16R8:** the firmware is configured for 16 MB flash and octal PSRAM at 80 MHz. The history buffers need PSRAM. Other board variants need configuration changes and have not been tested. Only this one installation has been tested.
 
 ### Wiring
 
 | ESP32-S3 | RS485 module |
 |---|---|
 | GPIO17 (TX) | DI |
-| GPIO18 (RX) | RO |
+| GPIO18 (RX) | RO (through the divider below) |
 | GPIO21 | DE and RE (tied together) |
 
 | Cable colour (RJ45 pin) | RS485 module terminal |
@@ -52,11 +63,11 @@ New here? Start with [How it works, in plain words](docs/how-it-works.md).
 | green (6) + white-blue (5), both conductors together | B |
 | blue (4) + white-green (3), both conductors together | ground |
 
-Each signal uses both conductors of its group in parallel. The pump ties these pins together internally (about 12 ohm between the two conductors of a group on my 20 m cable), so doubling them lowers the loop resistance.
+Each signal uses both conductors of its group in parallel. The pump ties these pins together internally (about 12 ohm between the two conductors of a group on a 20 m cable), so doubling them lowers the loop resistance. Cable colours depend on how the cable is crimped: check the pin numbers.
 
-> **Warning:** Pins 1 and 2 (white-orange and orange) of the pump's RJ45 port measured about 12 V in my installation. Do not connect them to the RS485 module or the ESP32. Insulate the unused wires at the module end so they cannot touch anything.
+> **Warning:** Pins 1 and 2 (white-orange and orange) of the pump's RJ45 port measured about 12 V on the reference installation. Do not connect them to the RS485 module or the ESP32. Insulate the unused wires at the module end.
 
-The module is powered from the 5 V pin of the ESP32-S3 board. Its RO output swings to 5 V, so it is level-shifted to the 3.3 V GPIO with a resistor divider made of the three 4.7 kOhm resistors:
+The module is powered from the 5 V pin of the ESP32-S3 board. Its RO output swings to 5 V, so it is level-shifted to the 3.3 V GPIO with a divider made of the three 4.7 kΩ resistors:
 
 ```
 RO --+-- 4.7k --+-- GPIO18
@@ -67,91 +78,102 @@ RO --+-- 4.7k --+-- GPIO18
                GND
 ```
 
-This gives about 5 V x 4.7 / (2.35 + 4.7) = 3.3 V at GPIO18. DI and DE/RE are driven directly from the 3.3 V GPIOs, which the MAX485 accepts as a logic high.
+This gives about 5 V × 4.7 / (2.35 + 4.7) = 3.3 V at GPIO18. DI and DE/RE are driven directly from the 3.3 V GPIOs.
 
-Make the connections solid: solder the wires or use screw terminals or locking connectors, especially RO. A loose jumper wire can leave the ESP deaf and the pump then shows a communication alarm, see [troubleshooting.md](docs/troubleshooting.md).
+Make the connections solid (solder, screw terminals or locking connectors), especially RO. A loose wire can leave the ESP deaf and the pump then shows a communication alarm, see [troubleshooting](docs/troubleshooting.md). Connect to the pump's gateway (DCM) RS485 port, not while the pump is running a service operation.
 
-Connect to the pump's gateway (DCM) RS485 port. Do not connect while the pump is running a service operation, and use it at your own risk.
+## Installation
 
-## Getting started
+> The firmware source is not yet published here, so steps 2 and 3 cannot be followed with this repository alone yet.
 
-1. Wire the ESP32-S3 and the RS485 module as above.
-2. Flash the ESPHome firmware (the YAML will be added to this repository, see the roadmap).
-3. Add the device to Home Assistant through the ESPHome integration.
-4. **Restart the pump** about 30 seconds after the ESP has booted. The pump sends its gateway challenge only when the pump itself starts, and the ESP arms itself about 30 s after boot. The DCM symbol appears on the pump's main screen when the pump has accepted the gateway.
-5. The pump then exports its 31 configuration pages (about 75 s) and the sensors fill in. After that the runtime pages arrive about every 21 s.
+**Requirements:** ESPHome (V80a was compiled with 2026.10.2; older versions are untested), Home Assistant with the ESPHome integration, and HACS for the dashboard cards.
 
-![Thermia display with the DCM symbol](docs/images/thermia-display.png)
+1. **Wire** the ESP32-S3 and the RS485 module as above.
+2. **Prepare the files.** Keep this layout: only the main file next to `secrets.yaml`, everything it includes in the `thermia/` subfolder.
 
-### Things to know
+   ```
+   esphome/
+     thermia_itec_v80a.yaml     main file
+     secrets.yaml               your own, never commit it
+     thermia/                   included .h and .yaml files
+   ```
 
-- The pump sends its gateway challenge only when the pump itself starts. After flashing or rebooting the ESP, the pump has to be restarted to start a new session. A pump restart while the ESP is off or not armed is lost.
+   `secrets.yaml` needs three keys:
+
+   ```yaml
+   wifi_ssid: "your-network"
+   wifi_password: "your-password"
+   thermia_api_encryption_key: "a 32-byte base64 key"   # openssl rand -base64 32
+   ```
+
+   The same key protects the API and OTA updates. When upgrading a running device, keep its key. The all-zero key is rejected by ESPHome.
+3. **Compile and flash:** `esphome run thermia_itec_v80a.yaml` (USB the first time, then OTA). The time zone is set to `Europe/Stockholm`; change it if you live elsewhere. Do not erase flash or NVS when upgrading, or the stored alarm archive is lost.
+4. **Add the device** to Home Assistant through the ESPHome integration.
+5. **Restart the pump** once the log shows `ARMED` (the ESP needs at least 30 s of uptime and a quiet, healthy bus). The pump sends its gateway challenge only when it starts. The DCM symbol then appears on the pump's main screen.
+6. **Wait** for the 31 configuration pages (about 75 s). Runtime pages then arrive about every 21 s. The 24 h and 7 d statistics fill up over time.
+7. **Import the dashboard**, see [homeassistant/README.md](homeassistant/README.md).
+
+Compiled size of V80a (ESP32-S3, 25 December 2026):
+
+| Resource | Used | Share |
+|---|---|---|
+| RAM (static) | 169 252 B of 341 760 B | 49.5 % |
+| Flash (application partition) | 1 069 540 B of 8 126 464 B | 13.2 % |
+
+The PSRAM buffers are allocated at run time and are not part of these figures.
+
+### Good to know
+
+- A pump restart while the ESP is off or not yet armed is lost. Restart the pump again.
 - Restarting the pump resets the degree-minutes and stops the compressor. Plan firmware updates for a moment when no heating or hot water cycle is running.
-- ESPHome allows one API client at a time, so stop any log script before flashing.
-- If the session with the pump stops (for example after a power loss on the ESP or the bus), the ESP has to be restarted and then the pump restarted again to re-establish it. Since v40c there is no automatic reboot, and since v41f a run of failed gate checks no longer stops the session by itself. See [docs/troubleshooting.md](docs/troubleshooting.md).
+- A restart of the pump in the middle of a session is picked up without restarting the ESP. See [troubleshooting](docs/troubleshooting.md) if the data does not return.
 
-## Home Assistant
+## Guarded writes
 
-The values in Home Assistant are checked against the pump's own display. The dashboard has expandable groups in the order of the pump's menus, an animated flow card, a card with power, compressor frequency and electricity price, and a card for defrost tracking. It uses the HACS cards `expander-card`, `mushroom` and `apexcharts-card`.
+V80a can change a fixed set of heating and hot water settings, TOP-UP, dated and weekly calendar periods and the pump clock. Write permission is off after every ESP restart, is used for one change at a time, and a change counts as done only when the pump reports it back. There is no automatic retry. Anyone who can use these entities in Home Assistant can change your heat pump, so limit access to the **Skriv** view. Read [docs/write-function.md](docs/write-function.md) before using it.
 
-![Home Assistant dashboard, menus](docs/images/dashboard-menus.png)
+## Status and known limits
 
-The flow card shows the heat pump, tank level, heating and hot water states, and an animated defrost view: the outdoor unit frosts over, icicles form and water drips while the pump sends warm refrigerant to the outdoor unit.
-
-![Home Assistant dashboard, flow card](docs/images/dashboard-flow-card.png)
-
-[Watch the flow card video](docs/images/flow-card.mov)
-
-### Write mode (experimental, not published)
-
-The author's own build can also change a small, fixed set of heating and hot water settings from Home Assistant: heating curve, min/max supply, curve corrections, heat stop (including AV), setback, room factor, room setpoint, hot water on/off and mode, and one TOP-UP pulse. It is heavily guarded: permission is off after every restart and expires after 5 minutes, one setting at a time, a fresh read of the pump's current value first, the value sent exactly once, and a change only counts as done when the pump itself republishes exactly that value. No retries.
-
-![Home Assistant dashboard, write control (V51)](docs/images/dashboard-write-controls-v51.png)
-
-The experimental V52 build (10 December 2026) introduced writing the dated hot water block periods of calendar 1, slots 1 and 2. The whole Save is in the firmware: four date fields and a Save button on the card. Save reads the calendar again and compares it with the periods you saw before it writes (one transmission, success only after a separate read-back of all 33 words of the calendar page). Right after a restart it only reads.
-
-![Home Assistant, calendar card (V52)](docs/images/calendar-card-v52.png)
-
-Verified on one installation only: 64 confirmed writes with no mismatches on the `V41i-WRITE-IDLE5M-BETA1` build, and in V50c to V52 the calendar slots 1, 2 and both together, each confirmed on the pump display, plus room setpoint 20 to 19 and back on V51. On V52 an overlap, a half-filled slot, an invalid time and a Save after the permission had expired were all refused without any transmission, and a dated period set the pump's hot water block flag on at its start and off at its stop. **Not tried:** what the pump does with a hot water charge that would start inside an active block. The firmware is two YAML files and one header, with host tests for the calendar write. Full description, protections and limits: [docs/write-function.md](docs/write-function.md), history in the [changelog](CHANGELOG.md). Use at your own risk.
-
-There is also an **ESP32 Systemstatus** view (memory, chip, network, bus and gateway state) built from the ESPHome debug component and a few extra template sensors.
-
-Tip: if you rename entities, rename them in Home Assistant, not in the firmware. A new name in the firmware creates a new entity and leaves the old one orphaned.
-
-The dashboard YAML, the flow card and the status view will be added under `homeassistant/`.
+- Verified on **one** installation (iTec XT10, Total EQ, CM930 2.4.0).
+- V80a: compiled and host-tested; 24–48 hours of natural operation is still to be confirmed.
+- Alarm rows 9 and 10 are experimental. Identical rows cannot be ordered, and the alarm type of older rows is unknown.
+- The 150 s bus-gap level is an observation threshold, not a proven alarm limit. The gap measures the last successful local transmission, not that the pump received it.
+- Sensors marked candidate have not been confirmed against the pump display.
 
 ## Documentation
 
 | Document | Contents |
 |---|---|
-| [docs/how-it-works.md](docs/how-it-works.md) | How it works, in plain words: start here if you are new |
-| [docs/firmware.md](docs/firmware.md) | The firmware's building blocks: bus receiver, session and handshake, export, decoding, diagnostics |
-| [docs/protocol-dcm.md](docs/protocol-dcm.md) | The DCM gateway protocol: challenge and handshake, export, runtime ring, mailbox, watchdog |
-| [docs/registers.md](docs/registers.md) | Pages and words: what each register holds and how it was verified |
-| [docs/sensors.md](docs/sensors.md) | Sensor list with status (verified / candidate / unknown) |
-| [docs/defrost.md](docs/defrost.md) | The first captured defrost, with timestamps and words |
-| [docs/menus.md](docs/menus.md) | The pump display menus (Service, Information) compared with the registers |
-| [docs/hardware.md](docs/hardware.md) | Pumps, electric heater, vessels and terminals seen inside the indoor unit |
-| [docs/write-function.md](docs/write-function.md) | The experimental, guarded write mode: what can be changed, the protections, what was verified |
-| [docs/alarms.md](docs/alarms.md) | Active alarm (`085F`), the alarm history (`0884`) compared with the display, and what is still unknown |
-| [docs/FLOW_DIAGRAMS.md](docs/FLOW_DIAGRAMS.md) | Diagrams of the gateway: startup, session, runtime pages, receive gate, the alarm request and the status sensor |
-| [docs/troubleshooting.md](docs/troubleshooting.md) | Resync, gate failures, lost sessions, what to do |
+| [docs/v80a.md](docs/v80a.md) | What V80a contains: history, statistics, diagnostics, limits |
+| [docs/how-it-works.md](docs/how-it-works.md) | How it works, in plain words |
+| [docs/firmware.md](docs/firmware.md) | The firmware's building blocks and file layout |
+| [docs/protocol-dcm.md](docs/protocol-dcm.md) | The DCM gateway protocol |
+| [docs/registers.md](docs/registers.md) | Pages and words: what each register holds |
+| [docs/sensors.md](docs/sensors.md) | Sensors with verification status |
+| [docs/alarms.md](docs/alarms.md) | Active alarm, alarm history and the archive |
+| [docs/write-function.md](docs/write-function.md) | Guarded writes |
+| [docs/troubleshooting.md](docs/troubleshooting.md) | What to do when something fails |
+| [docs/defrost.md](docs/defrost.md) | Captured defrosts |
+| [docs/menus.md](docs/menus.md) | Pump display menus compared with the registers |
+| [docs/hardware.md](docs/hardware.md) | Gateway board and the inside of the indoor unit |
+| [docs/FLOW_DIAGRAMS.md](docs/FLOW_DIAGRAMS.md) | Flow diagrams |
+| [homeassistant/README.md](homeassistant/README.md) | Dashboard installation |
 | [CHANGELOG.md](CHANGELOG.md) | Firmware history |
 
 ## Roadmap
 
-- Publish the ESPHome YAML (without secrets) and the Home Assistant dashboard under `esphome/` and `homeassistant/`.
-- Shorter sensor names with a substitution for device name and friendly name, so several pump models can be supported.
-- Decode the remaining unknown words and flags (see [docs/sensors.md](docs/sensors.md)).
-- Publishing the write mode. It works on one installation (see [docs/write-function.md](docs/write-function.md)); it needs more installations and review before it is released. Earlier reports of a direct master write were acknowledged but ignored, and gateway acknowledgements alone are transport-level only; the write mode uses the pump's own page exchange and requires the pump to republish the exact value.
+- Publish the V80a firmware source (without private data) under `esphome/`.
+- Confirm V80a in long-term operation and review the remaining candidate sensors.
+- Shorter, device-independent entity names.
+- Test on more installations.
 
 ## Safety
 
-This is an independent hobby project and is not affiliated with Thermia. Use it at your own risk. The experimental build can write to the pump and connects a custom device to its service bus.
+This is an independent hobby project and is not affiliated with Thermia. Use it at your own risk. The firmware can write to the pump and connects a custom device to its service bus.
 
 ## Support
 
-This is a free hobby project, shared as it is. If it saved you time or helped you get your heat pump into Home Assistant, you are welcome to support the work:
+This is a free hobby project, shared as it is. If it saved you time, you are welcome to support the work:
 
 [![Donate with PayPal](https://img.shields.io/badge/Donate-PayPal-00457C?style=for-the-badge&logo=paypal&logoColor=white)](https://www.paypal.me/peterssm)
 

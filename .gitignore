@@ -1,0 +1,16 @@
+# Never commit credentials, private log data or local test fixtures
+secrets.yaml
+!secrets.example.yaml
+*archive_seed*.h
+*_fixture.h
+events.json
+*.log
+
+# Build output
+.esphome/
+__pycache__/
+.DS_Store
+
+# Internal notes, not for publication
+PUBLICERINGSCHECKLISTA.md
+BILDER-ATT-BYTA.md

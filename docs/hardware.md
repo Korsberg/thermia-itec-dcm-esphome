@@ -1,3 +1,9 @@
+# Hardware
+
+## Gateway board
+
+The gateway is an ESP32-S3 DevKitC-1 **N16R8** (16 MB flash, 8 MB octal PSRAM) with a 5 V MAX485 module. Wiring and the voltage divider are in the [README](../README.md#wiring). The firmware configures PSRAM in octal mode at 80 MHz; V80a allocates about 401 kB of it for history (see [v80a.md](v80a.md)).
+
 # Inside the indoor unit (Total EQ)
 
 Notes from photos taken inside the indoor unit on 6 December 2026. They give the hardware behind some of the register candidates. Nothing here is a register finding by itself; where it affects a candidate this is said explicitly.

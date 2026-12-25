@@ -1,39 +1,37 @@
-# Home Assistant views
+# Home Assistant
 
-Two ready-made views for the sensors this firmware exposes. Menu and label texts are in Swedish, like the pump's own menus.
-
-| File | What it shows |
+| File | What it is |
 |---|---|
-| [graphs-view.yaml](graphs-view.yaml) | Degree-minutes with the pump's own START, STOP and additional heat limits, compressor frequency with defrost, defrost counters |
-| [esp32-status-view.yaml](esp32-status-view.yaml) | ESP32 health: memory, chip, network, bus and gateway status |
+| `thermia-dashboard-v80a.yaml` | The official V80a dashboard: nine views (Översikt, Värme, Varmvatten, Utedel och avfrostning, Driftstatistik, ESP32 och DCM, Larm och service, Diagnostik, Skriv). Labels are Swedish. |
+| `graphs-view.yaml` | Optional single view with degree-minute, compressor and defrost graphs. |
+| `esp32-status-view.yaml` | Optional single view with memory, chip, network and gateway status. |
 
-## Requirements
+All three use only entities provided by the V80a firmware. No energy meter or local helper sensors are needed.
 
-- Home Assistant dashboard in the newer "sections" layout.
-- Custom cards from HACS: [apexcharts-card](https://github.com/RomRider/apexcharts-card) (graphs) and [mushroom](https://github.com/piitaya/lovelace-mushroom) (status view).
+## Required custom cards (HACS)
 
-## Add a view
+| File | Cards |
+|---|---|
+| `thermia-dashboard-v80a.yaml` | Mushroom, button-card, expander-card, restriction-card, logbook-card, card-mod |
+| `graphs-view.yaml` | apexcharts-card |
+| `esp32-status-view.yaml` | Mushroom |
 
-1. Open your dashboard, click the pencil (edit).
-2. Add a view (the **+** next to the tabs) and choose to edit it in YAML, or open the raw configuration editor from the three-dot menu.
-3. Paste the file's content and save.
-4. If a chart shows `N/A` or `Loading...`, do a hard reload of the browser page.
+## Set your entity prefix
 
-## Change the entity names to yours
+The files use the placeholder `your_device`. Replace every occurrence with the prefix Home Assistant gave your device. Find it under **Settings → Devices & services → ESPHome → your device**: for `sensor.thermia_itec_thermia_…` the prefix is `thermia_itec`, which is the default for the friendly name `Thermia iTec`.
 
-The entity ids in these files start with `pannrummet_thermia_itec_xt10_s3_thermia_`. `pannrummet` is the name of the area in the author's installation and `thermia_itec_xt10_s3` comes from the device name. Home Assistant builds the id from the area, the device name and the sensor name, so yours will differ.
-
-To find yours, paste this in Developer tools, Template:
-
-```
-{% for e in states | map(attribute='entity_id') | select('search','gradminuter|meny_varme_start|avfrostning|compressor_frequency') %}{{ e }}
-{% endfor %}
+```sh
+sed 's/your_device/thermia_itec/g' thermia-dashboard-v80a.yaml > my-dashboard.yaml
 ```
 
-Then replace the common prefix (`pannrummet_thermia_itec_xt10_s3_`) in the file with yours.
+If you assigned the device to an area before adding it, or renamed it, your ids can differ. Check a few in **Developer tools → States**. If an existing installation has extra text between the prefix and `thermia_` in some ids (from an earlier device name), adjust those ids by hand.
 
-## Notes
+## Install
 
-- The START, STOP and additional heat limit lines are the pump's own settings (`0431`, `0432`, `0457`). They show a flat line from the moment the ESP has read them after a restart.
-- Several sensors are marked "kandidat" in their names. The defrost counter and the two defrost flags have been verified, see [docs/defrost.md](../docs/defrost.md) and [docs/sensors.md](../docs/sensors.md).
-- The Enhetsinfo tile is left out of the status view because that text sensor is too long for Home Assistant to keep as a state.
+1. Install the cards above with HACS and reload the browser.
+2. **Settings → Dashboards → Add dashboard → New dashboard from scratch.**
+3. Open it, choose **Edit → ⋮ → Raw configuration editor**, and paste your edited file. For the two single views, paste the content as a new item under `views:`.
+
+## The Skriv view
+
+This view writes to the heat pump. Write permission is off after every ESP restart, but anyone who can open the view can switch it on. Restrict access to the dashboard, or remove the view. See [../docs/write-function.md](../docs/write-function.md).

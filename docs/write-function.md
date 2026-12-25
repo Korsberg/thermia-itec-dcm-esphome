@@ -1,12 +1,10 @@
-# Write function (experimental)
+# Guarded write controls (V80a)
 
-> **Status: experimental, one installation, one pump.** Everything here was verified on a single Thermia iTec XT10 (display firmware CM930 2.4.0). The write build is **not published** (the firmware YAML and the handshake code are still unpublished, see the [README](../README.md)). This page describes what it does and how it protects the pump, so the result can be compared and discussed. It is not a how-to. Writing settings to a heat pump can change how it heats and can cause damage or extra cost if misused. Use of any such feature is entirely at your own risk.
+> **Test scope.** The write functions have been exercised on one Thermia iTec XT10 with display firmware CM930 2.4.0, mostly with earlier builds. V79 added one reception time stamp used by the calendar checks; V80 and V80a did not change the write, lock or calendar code. TOP-UP remains experimental. Writing settings to a heat pump can change how it heats and can cause damage or extra cost. Use at your own risk. The firmware source is not yet published.
 
-Until v41i the gateway was strictly read-only. The write build (`V41i-WRITE-IDLE5M-BETA1`) adds a guarded way to change a small, fixed set of menu settings from Home Assistant. It uses the same path the pump already uses for the real online gateway: the ESP does not push a value on its own, it hands the pump the changed settings page when the pump asks for it, and then checks what the pump reports back.
+The gateway uses the same path the pump uses for the real online gateway: the ESP does not push a value on its own, it hands the pump the changed page when the pump asks for it, and then checks what the pump reports back.
 
-![Home Assistant, write control tab (V51)](images/dashboard-write-controls-v51.png)
-
-*The write control tab in Home Assistant. The write permission switch is off, so every target field is locked. The status panel shows the last write: `CONFIRMED / controller republished exact desired page`.*
+<!-- SCREENSHOT 2: V80a dashboard, "Skriv" view -> docs/images/dashboard-v80a-write.png -->
 
 ## What can be changed
 
@@ -19,66 +17,51 @@ Until v41i the gateway was strictly read-only. The write build (`V41i-WRITE-IDLE
 | | SÄNKNINGSTEMP | 10 to 30 |
 | | RUM FAKTOR | 0 to 4 |
 | | Room setpoint | 15 to 25 °C |
-| Hot water | Hot water on / off | 0 / 1 |
-| | STOPP (hot water stop temperature, from V44) | 46 to 60 °C |
-| | Hot water mode | KOMFORT, EKO, BORTA |
+| Hot water | On / off | 0 / 1 |
+| | STOPP temperature | 46 to 60 °C |
+| | Mode | KOMFORT, EKO, BORTA |
 | | TOP-UP | one start pulse |
+| Calendar | Dated hot water block (calendar 1, slots 1 and 2) | start and stop date and time |
+| | Dated heat reduction (calendar 4, periods 1 and 2) | start and stop date and time |
+| | Weekly periods (slots 3 to 8, heat reduction and hot water block) | weekdays 1 to 7 and same-day start and stop; create in the next free slot, edit, or pause with `0` |
+| Clock | Pump clock | synchronised from a fresh Home Assistant time |
 
-Nothing else can be written, with one exception: the dated hot water block periods of calendar 1 (see [Calendar](#calendar-experimental-v50c-and-v50d) below). Registers not in this table (alarms, the other calendars, service menus, additional heat, defrost settings) are never touched. Ranges are enforced in the firmware, not only in the Home Assistant sliders.
+Alarms, calendars 2 and 3, service menus, additional heat and defrost settings are never written. Ranges are enforced in the firmware, not only in Home Assistant.
 
 ## How the protection works
 
-1. **Permission is off by default.** The permission switch is off after every ESP restart and is never restored. It turns itself off 5 minutes after it was switched on, after every finished change, and as soon as any guard fails.
-2. **One setting at a time.** A change is a single transaction for a single field. A second request while one is running is refused.
-3. **Session guards.** Nothing is sent unless the session with the pump is armed and healthy: no dropped or ambiguous frames, no failed gate checks, no unknown page, and a valid frame heard within the last 2 seconds. If that stops being true during a transaction the transaction is aborted before any value is sent.
-4. **Fresh baseline first.** The ESP first asks the pump for the *current* settings page and only continues if the value it reads is inside the allowed range for that field. If the pump already holds the target value, nothing is sent.
-5. **Exactly one value transmission.** The changed page is sent once. There is no automatic retry.
-6. **Confirmation from the pump.** The change counts as done only when the pump itself republishes the complete page with exactly the requested value. A mismatch is reported (`READBACK_MISMATCH`), is never retried, and is meant to be checked on the pump display.
-7. **Hot water TOP-UP** is only allowed when TOP-UP is not already active and the hot water status is fresh. After one pulse the control is locked until the pump's own activity ends or the 90 s observation window has passed. If the result is uncertain (`INCONCLUSIVE`), the lock stays. From V43 it is released by itself only if TOP-UP activity was seen for that pulse, the bus has been healthy for 60 s (counted from the last gate failure), 120 s have passed since the pulse, and a fresh `0864` page shows the TOP-UP flag off. If activity was never seen, the lock stays until the ESP is restarted. While the lock is set, the other write requests are refused too.
-8. **Everything is logged** with a status text in Home Assistant (`QUEUED`, `CURRENT PAGE ACKED`, `WAITING`, `CONFIRMED`, `ABORTED`, `MISMATCH`, `DENIED`) and a separate "last denied request" text.
+1. **Permission is off by default.** It is off after every ESP restart and is never restored. There are two switches: one for settings (**Thermia Enable Room Setpoint Write**, despite its name it covers all settings) and one for calendar and clock (**Thermia Kalender 1 tillåt testskrivning**). A permission expires after 5 minutes and is used up by the attempt.
+2. **One change at a time.** A second request while one is running is refused.
+3. **Session guards.** Nothing is sent unless the session is armed and healthy.
+4. **Fresh baseline first.** The current page is read from the pump just before writing. A calendar write is refused unless the pump still holds what you were shown.
+5. **One transmission per page, never repeated.**
+6. **Confirmation from the pump.** A change counts as done only when the pump reports exactly the requested value. A mismatch or an uncertain outcome is reported and not retried. Check the pump display.
+7. **TOP-UP** is allowed only when not already active. It stays locked after the pulse until the pump's activity has ended or, if that could not be observed, until the ESP is restarted.
+8. **A new pump session** in the middle of a run (`04A6`) locks all writes until a healthy read has followed.
 
-## Calendar (experimental, V50c to V52)
+### Calendar notes
 
-The dated hot water block of calendar 1 (VARMV. BLOCK., menu TIDSINSTÄLLNING with START and STOPP date and time) can be written for **slot 1** (V50c) and **slot 2** (V50d); from V52 the Save is entirely in the firmware (four text fields for the new periods and a Save button). Weekday periods, slot 3, the other calendars and the clock cannot be written. It uses the same mailbox path as the other fields, on page `055A` (33 words), and has its own permission switch (`Tillåt testskrivning`, off after every restart, used up by every attempt). The Home Assistant actions are `calendar_apply_date_slot_1` (slot 1 only, the V50c path) and `calendar_apply_date_slots` (slot 1, slot 2 or both).
-
-1. The ESP reads the page just before writing. A write is refused unless the periods you saw (V52: the ones the card last showed from the pump, kept when the permission is switched on) are exactly what that read shows (empty slots are `2000-12-31 00:00`). Right after a restart, when nothing has been shown, the Save button only reads. The read must be less than 5 minutes old and the bus must have been undisturbed for 60 s.
-2. Four empty fields for a slot mean "leave this slot alone". Anything else must be four valid values, with a date that exists, a stop after the start, a start and stop that are not `31 dec 2000`, and no time between 02:00 and 02:59 on the Sunday of a clock change in Swedish time. When both slots are changed, slot 1 must stop no later than slot 2 starts; when only one is changed it must not overlap the other (V52). If any check fails nothing is sent.
-3. The ESP copies the page it read and changes only the start and stop words of the chosen slots. The page is sent **once**, and from V52 the age of the permission is checked once more immediately before it. There is no retry.
-4. For slot 1 alone the pump's first answer may hold intermediate values in the date fields. For slot 2 and for both slots every one of the 33 words must be either the old or the new value; otherwise the transaction ends.
-5. Success needs the pump's answer to match, and then a separate read of the whole page that matches all 33 words (`Bekräftad / 33 ord matchar vid separat återläsning`). If the outcome is uncertain after the send the status says so and nothing is repeated (`Utfall osäkert / kontrollera panelen`).
-
-Verified on the XT10: slot 1 on 9 December, slot 2 on 10 December 2026 (09:31, one transmission, 8 s from the request to the confirmation) and **both slots in one transaction** (09:54 and again 10:26 on V51, 8 to 9 s, one transmission each). The display showed exactly the written times (`KALENDER1` 9-DEC-2026 08:11 to 08:24, `KALENDER2` 20:29 to 20:48) and the other slot was untouched. On V52 (10 December 2026, 12:22 and 12:27) slot 1 alone and both slots were written from the new Save button with a new read, one transmission and a matching read-back. An overlap, a half-filled slot, an invalid time and a Save after the permission had expired were refused without any transmission. A period from 13:16 to 13:26 set the pump's hot water block flag (`05BB`) on at the start and off at the stop. **Not tried:** what the pump does with a hot water charge that would start inside an active block, and other models.
-
-## Home Assistant entities
-
-Entity names are in English in the firmware and Swedish on the dashboard. All write entities are created in addition to the normal read-only sensors, which keep their names.
-
-| Entity | Purpose |
-|---|---|
-| `switch` Enable Room Setpoint Write | The permission switch (one transaction, 5 min limit). Despite its name it gates every write. |
-| `number` ... Write Target (ten of them) | One target field per setting, limited to the ranges above. Shown locked in the dashboard while the permission is off. |
-| `button` Heat Stop Write AV | Sets VÄRMESTOPP to AV. |
-| `switch` Hot Water Enabled Write, `select` Hot Water Mode Write | Hot water on/off and mode. |
-| `button` Hot Water Start Top-Up Beta | One TOP-UP pulse. |
-| `sensor` Room Setpoint Write Status, Write Last Denial, Top-Up Lock Status | Transaction state, the last refused request and the TOP-UP lock. |
-| `sensor` Firmware Version | Shows the running build, for example `V41i-WRITE-IDLE5M-BETA1`. |
-
-From V42 the status text names the setting and the values, for example `CONFIRMED / Rumsbörvärde 22 -> 20 / controller republished exact desired page`, and every status change also fires the Home Assistant event `esphome.thermia_write` (field `status`). The event needs "Allow the device to perform Home Assistant actions" in the ESPHome integration options; the dashboard does not depend on it. See the [changelog](../CHANGELOG.md).
+- Dated periods use slots 1 and 2, weekly periods slots 3 to 8. Weekly creation never uses slots 1 and 2.
+- Times in the skipped hour at a clock change and overlapping periods are refused.
+- When a heat reduction change spans two pages, the order is planned so that every in-between state is a complete period that cannot start by accident; if no safe order exists, nothing is written. An interrupted save is reported as possibly partial.
+- **Thermia Läs kalendrarna** reads both calendars again. **Thermia Kalenderhinder** shows which slot blocks writes and until when.
 
 ## What was verified
 
-The numbers below are from the `V41i-WRITE-IDLE5M-BETA1` build. V42 (same write sequence) has been re-tested on the pump for room setpoint and heating curve so far, see the [changelog](../CHANGELOG.md).
+These results come from earlier builds on the reference installation.
 
-Between 30 November and 3 December 2026 the build ran continuously on the pump (with six over-the-air updates in between):
-
-- **64 confirmed writes** (test changes and their restores), **0 read-back mismatches, 0 aborted transactions, 0 timeouts.**
-- Every setting in the table was changed and set back, including VÄRMESTOPP to AV and back, hot water on/off, all three hot water modes and one TOP-UP pulse. Each time, the pump republished the complete page with exactly the requested value.
-- 4 requests were refused by the guards (`REQUEST_DENIED`), as intended, and the permission switch expired by itself 3 times.
-- No bus silence and no lost session. One short burst of 4 failed gate checks in a row on a runtime page was handled by the existing gate logic: the page was not acknowledged, the session stayed armed and the pump sent the page again.
+- Settings: 64 confirmed writes with no read-back mismatch between 30 November and 3 December 2026 (`V41i-WRITE-IDLE5M-BETA1`).
+- Dated hot water block slots 1 and 2: 9 and 10 December 2026 (V50c to V52), confirmed on the pump display.
+- Dated heat reduction periods 1 and 2: 11 December 2026 (V59), periods in the past.
+- Weekly editing (V65, 14 December) and weekly creation and pause (V70, 15 December), confirmed by a separate read-back.
+- Clock: V70 reported correctly when the pump was already within one minute; V71 confirmed an offset of about 31 seconds and left the clock unchanged.
 
 ## Not verified
 
-- A TOP-UP pulse was sent once (3 December 2026). The pump started within 16 s and ended the TOP-UP by itself after 28 minutes. The firmware only observes the pump's reaction for timing; it does not claim a full hot water charge. The status turned to `TOP-UP INCONCLUSIVE` after about 6.5 minutes, while the pump was still running, and the lock stays until the ESP is restarted.
-- Other pump models, other display firmware versions and installations with a different circuit setup are untested.
-- There is no authentication beyond Home Assistant itself. Anyone who can use the switch and the target fields in Home Assistant can change these settings. Limit access to that dashboard.
-- Long-term effects of changing settings automatically (for example price-controlled heating curves) are untested.
+- V80a itself has not repeated these write tests.
+- What the pump does with a hot water charge that would start inside an active block.
+- Other pump models, display versions and circuit setups.
+- Long-term effects of automating settings.
+- There is no authentication beyond Home Assistant. Restrict access to the write view.
+
+See the [changelog](../CHANGELOG.md).

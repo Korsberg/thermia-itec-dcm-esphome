@@ -1,6 +1,6 @@
 # Sensors
 
-Status of the sensors and flags exposed by the firmware (v41g). Where a register is described, see [registers.md](registers.md). Entity ids in Home Assistant are built from the area, the device's friendly name and the sensor name, and are fixed when the entity is first registered; names in the firmware will be shortened in a later version.
+Status of the sensors and flags exposed by the firmware (V80a). Most verification notes date from the version in which a signal was first studied. Where a register is described, see [registers.md](registers.md). Entity ids in Home Assistant are built from the area, the device's friendly name and the sensor name, and are fixed when the entity is first registered; names in the firmware will be shortened in a later version.
 
 Status words: **verified** (matched against the pump display or a real event), **candidate** (plausible, not confirmed), **never seen** (the sensor exists but the pump has not set it yet), **unknown**.
 
@@ -24,7 +24,7 @@ Observation window for "seen": 23 to 28 November 2026 (about five days of histor
 | TILLSATS FRYSSKYDD | `0461` | follows the display |
 | Calendar F1 to F4 active | `05BB`, `061D`, `067F`, `06E1` | F3 (quiet mode) seen on |
 | Active alarm | `085F` | all zero without an alarm; see [alarms.md](alarms.md) |
-| Alarm history 1 to 8 | `0884` | date and hour per record (minute not shown in v41d, always `:00`); the type of the event is not known (see [alarms.md](alarms.md)) |
+| Alarm history 1 to 8 | `0884` | date and time per record; the type of the event is not known (see [alarms.md](alarms.md)). Rows 9 and 10 are reconstructed and experimental |
 | Bus OK, Gateway armed | firmware | derived from last frame age and session state |
 
 ### Candidates
@@ -86,6 +86,7 @@ The `OBSERVE_V22` line in the event log (every 30 s) carries the same memory val
 
 ## Added in v41h, v41i and the write build
 
+
 | Sensor | Meaning | Status |
 |---|---|---|
 | Avfrostning pågår (alla) | Any defrost: `0864` word 1 bit 4 or 5, or `0820` word 15 bit 2 | verified |
@@ -99,3 +100,22 @@ The `OBSERVE_V22` line in the event log (every 30 s) carries the same memory val
 | Installation Display / HUB Version | `0864` word 3 and `07D0` word 12 shown as a version | candidates |
 
 The write entities are described in [write-function.md](write-function.md).
+
+## Added in V78 to V80a
+
+All of these are derived by the firmware from data it already receives. None has been confirmed against a pump display, and the V79 to V80a groups are still in field verification.
+
+| Group | Entities |
+|---|---|
+| Hot water cycles | VV laddning start / slut, VV mätperiod, VV historik 1 to 10, VV blockering och behov |
+| Circulation pumps | Medel 24 h and 7 d for värme, VV and avfrostning (kondensor, värmekrets), and since start |
+| Compressor, 24 h | starter, gångtid, driftandel, medelfrekvens, observerad andel, stillestånd |
+| Defrost | kompletta sedan start, senaste, senaste längd, medellängd, källor |
+| PSRAM and archive | PSRAM status, Händelsering senaste, Arkivskrivningar sedan start, Skriv ut händelsering (button) |
+| Bus and restart | Bussavbrott senaste / längsta (value and text), Omstartsorsak |
+| Alarm archive | Larmarkiv status, Larmarkiv del 1 to 5, Larmhistorik diagnostik, Larm 1 to 10 |
+| Short episode | VV kort episod under avfrostning |
+
+## Names with `kandidat` and `LAB`
+
+Entity names that still contain `kandidat` are unconfirmed signals; `LAB` marks research sensors. The official dashboard shows neutral labels but uses the same entities. Confirmed names will be cleaned up in a later version, which gives new entity ids on new installations.

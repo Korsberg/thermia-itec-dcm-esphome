@@ -1,6 +1,6 @@
-# Thermia iTec DCM gateway – firmware flows (v41d)
+# Thermia iTec DCM gateway – firmware flows
 
-This guide explains how the ESPHome gateway (firmware v41d, a candidate that is not yet published; v40e is the rollback version) receives information from a Thermia heat pump and exposes it in Home Assistant. The diagrams are simplified descriptions of this firmware, not an official Thermia protocol specification.
+This guide explains how the ESPHome gateway receives information from a Thermia heat pump and exposes it in Home Assistant. It describes the read path of the current V80a firmware in simplified form; guarded writes are described in [write-function.md](write-function.md).
 
 ## From heat pump to Home Assistant
 
@@ -71,31 +71,22 @@ flowchart TD
 
 Examples include `07D0` for hydraulic temperatures, `080C` for room temperature, `0820` for outdoor unit data, `0848` for values including heat demand, `0870` for operating hours and defrost information, and `0884` for alarm history. Some fields remain candidates and need comparison with the pump display.
 
-The `0708` mailbox is used to respond to controller polls. The gateway also requests page `0820` for selected sensor monitoring approximately 60 seconds after the preceding request cycle completes. From v41 the alarm page `085F` is requested separately (see below). Other known runtime pages are received and acknowledged when the pump sends them.
+The `0708` mailbox is used to respond to controller polls. The gateway also requests page `0820` for selected sensor monitoring approximately 60 seconds after the preceding request cycle completes. The alarm page `085F` is requested separately (see below). Other known runtime pages are received and acknowledged when the pump sends them.
 
 Many runtime sensors become unavailable if their page has not been updated for five minutes. Configuration values can remain visible after their initial read; the configuration data age sensor shows how old the cached page is.
 
-## Inactivity and a new challenge
+## Inactivity and a new pump session
 
 ```mermaid
 flowchart TD
-    A["Established session"] --> B{"No successful session<br/>activity for 30 seconds?"}
-    B -->|No| A
-    B -->|Yes| C["SESSION_WAITING<br/>session retained"]
-    C --> D{"New communication<br/>or challenge?"}
-    D -->|"Successful page or mailbox exchange"| E["SESSION_RESUMED"]
+    A["Established session"] --> B{"What happens?"}
+    B -->|"No activity for 30 s"| C["SESSION_WAITING<br/>session retained"]
+    C -->|"Clean traffic returns"| A
+    B -->|"Pump starts a new session mid-run (04A6)"| D["ACK, keep session,<br/>lock all writes"]
+    D -->|"Healthy read"| E["Writes released again<br/>(calendar and clock reopen)"]
     E --> A
-    D -->|"Clean new challenge after waiting"| F{"Checks pass and fewer<br/>than three rechallenges?"}
-    F -->|Yes| G["Reset session data<br/>and send challenge response"]
-    G --> H["Wait for a new configuration export"]
-    F -->|No| C
-    D -->|"Still inactive"| I["After 90 seconds:<br/>SESSION_WAITING_LONG"]
-    I --> C
+    D -->|"Pump silent for 30 s"| F["Back to boot state,<br/>armed for the next challenge"]
 ```
-
-During inactivity the gateway retains the session. If a new challenge passes the checks, several session fields are reset and cached sensor data is marked for a fresh read. Up to three rechallenges are allowed per ESP32 boot. Other protection conditions can stop the session, in which case this recovery path does not automatically rearm it.
-
-The rechallenge path has been exercised in a host test with simulated traffic. Recovery after a real heat pump restart still needs verification on the installation. A challenge arriving before the waiting state is active is not answered by the rechallenge rule.
 
 ## Receive gate and diagnostics
 
@@ -123,7 +114,7 @@ Before an FC16 response, the gateway checks for conditions including additional 
 | `DCM RX dropped frames` | The parser's counter for certain buffer overflows; it does not count all possible missed messages. |
 | `Resync Share` | Parser resynchronization steps divided by valid frames. It is not a percentage of missed readings. |
 
-## Alarm page `085F` (v41d)
+## Alarm page `085F`
 
 ```mermaid
 flowchart TD
@@ -143,7 +134,7 @@ flowchart TD
 
 The pump can also send `085F` on its own. Such a page is classified only by **when** it arrived: `IN_REQUEST_WINDOW`, `AFTER_TIMEOUT_WINDOW` or `UNSOLICITED`. The names describe timing, not cause. So far a page has followed every request within 5 to 15 seconds, but it is not proven that the request causes it.
 
-There is no cap on `085F` acknowledgements (the 16-ACK limit per boot existed up to v40e and was removed in v41c). Only the logging of identical repeated pages is limited, to one line per 60 seconds with a count of suppressed lines.
+There is no cap on `085F` acknowledgements . Only the logging of identical repeated pages is limited, to one line per 60 seconds with a count of suppressed lines.
 
 ```mermaid
 flowchart TD
@@ -166,6 +157,6 @@ flowchart TD
 
 ## Current limits
 
-Alarm history comes from `0884`. Calendar text displays the first period of each calendar. Some fields and time formats remain under verification against the pump menus.
+Alarm history comes from `0884`; rows 9 and 10 are reconstructed and experimental (see [alarms.md](alarms.md)). Some fields and time formats remain under verification against the pump menus.
 
-The Wi-Fi configuration can restart the ESP32 after 30 minutes without a connection. After an ESP32 restart, the gateway may need a new challenge from the pump before receiving data again.
+The Wi-Fi configuration can restart the ESP32 after 30 minutes without a connection. After an ESP32 restart the gateway needs a new challenge from the pump before receiving data again.
