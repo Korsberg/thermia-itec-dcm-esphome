@@ -19,7 +19,7 @@ New here? Start with [How it works, in plain words](docs/how-it-works.md). Every
 | **Restart reason** | Tells power-on, OTA, other software restart, crash, watchdog and brown-out apart. |
 | **Hot water episodes** | Records short compressor runs for hot water during a defrost that are not followed as a normal charge. |
 | **Persistent summary** | The ten latest hot water cycles and defrosts, recent events and the alarm archive survive a restart; archive writes are counted. |
-| **Official Home Assistant dashboard** | Nine views, built only on entities from this firmware. See [homeassistant/](homeassistant/README.md). |
+| **Official Home Assistant dashboard** | Nine views, built only on entities from this firmware. See [homeassistant/](homeassistant/README.md). Optional animated Pulse V2, Orbit and 3D views are documented there as well. |
 | **Guarded writes** | Heating and hot water settings, dated and weekly calendar periods and the pump clock. Off after every restart. See [docs/write-function.md](docs/write-function.md). |
 
 The PSRAM buffers are volatile: the event ring and the 24 h / 7 d statistics start over after a restart. Only the summary and the alarm archive are kept in flash.
@@ -111,7 +111,7 @@ Make the connections solid (solder, screw terminals or locking connectors), espe
 4. **Add the device** to Home Assistant through the ESPHome integration.
 5. **Restart the pump** once the log shows `ARMED` (the ESP needs at least 30 s of uptime and a quiet, healthy bus). The pump sends its gateway challenge only when it starts. The DCM symbol then appears on the pump's main screen.
 6. **Wait** for the 31 configuration pages (about 75 s). Runtime pages then arrive about every 21 s. The 24 h and 7 d statistics fill up over time.
-7. **Import the dashboard**, see [homeassistant/README.md](homeassistant/README.md).
+7. **Import the dashboard**, see [homeassistant/README.md](homeassistant/README.md). Optional animated views (Pulse V2, Orbit, 3D) need a manual JavaScript resource; the same README has the install steps.
 
 Compiled size of V80a (ESP32-S3, 25 December 2026):
 

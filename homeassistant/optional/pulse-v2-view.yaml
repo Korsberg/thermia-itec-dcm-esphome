@@ -1,0 +1,10 @@
+# Optional Pulse V2 panel view. Needs the JavaScript resource
+# /local/thermia-itec/thermia-pulse-v2.js (JavaScript Module).
+# Replace your_device with your ESPHome entity prefix, see ../README.md.
+title: Pulse V2
+path: pulse_v2
+icon: mdi:pulse
+type: panel
+cards:
+  - type: custom:thermia-pulse-v2-card
+    prefix: your_device

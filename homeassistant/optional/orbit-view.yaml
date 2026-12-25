@@ -1,0 +1,10 @@
+# Optional Orbit panel view. Needs the JavaScript resource
+# /local/thermia-itec/thermia-orbit.js (JavaScript Module).
+# Replace your_device with your ESPHome entity prefix, see ../README.md.
+title: Orbit
+path: orbit
+icon: mdi:orbit
+type: panel
+cards:
+  - type: custom:thermia-orbit-card
+    prefix: your_device

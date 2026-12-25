@@ -5,8 +5,11 @@
 | `thermia-dashboard-v80a.yaml` | The official V80a dashboard: nine views (Översikt, Värme, Varmvatten, Utedel och avfrostning, Driftstatistik, ESP32 och DCM, Larm och service, Diagnostik, Skriv). Labels are Swedish. |
 | `graphs-view.yaml` | Optional single view with degree-minute, compressor and defrost graphs. |
 | `esp32-status-view.yaml` | Optional single view with memory, chip, network and gateway status. |
+| [optional/pulse-v2-view.yaml](optional/pulse-v2-view.yaml) | Optional animated Pulse V2 panel view. |
+| [optional/orbit-view.yaml](optional/orbit-view.yaml) | Optional animated Orbit panel view. |
+| [optional/flow-3d-view.yaml](optional/flow-3d-view.yaml) | Optional animated 3D panel view. |
 
-All three use only entities provided by the V80a firmware. No energy meter or local helper sensors are needed.
+The official dashboard and the two extra HACS views use only entities provided by the V80a firmware. No energy meter or local helper sensors are needed.
 
 ## Required custom cards (HACS)
 
@@ -31,6 +34,52 @@ If you assigned the device to an area before adding it, or renamed it, your ids 
 1. Install the cards above with HACS and reload the browser.
 2. **Settings → Dashboards → Add dashboard → New dashboard from scratch.**
 3. Open it, choose **Edit → ⋮ → Raw configuration editor**, and paste your edited file. For the two single views, paste the content as a new item under `views:`.
+
+## Optional animated views
+
+Pulse V2, Orbit and 3D are optional. They are **not** part of the official dashboard, because each one needs a JavaScript file copied to Home Assistant and registered as a Lovelace resource. Fresh HACS-only installs of `thermia-dashboard-v80a.yaml` therefore never show "Custom element doesn't exist" for these cards.
+
+The JavaScript cards live in [`www/thermia-itec/`](www/thermia-itec/). Each card builds default entity ids from `prefix` (default `thermia_itec`) as `{prefix}_thermia_…`. You can still override individual ids with `entities:`.
+
+External power and energy meters are optional. Leave them unset and the cards show `–` for those values.
+
+### Step 1 — Copy the JavaScript files
+
+Copy the `.js` file(s) you want from `homeassistant/www/thermia-itec/` to `/config/www/thermia-itec/` on the Home Assistant machine:
+
+- `thermia-pulse-v2.js`
+- `thermia-orbit.js`
+- `thermia-flow-card-3d.js`
+
+Create the `thermia-itec` folder under `/config/www/` if it does not exist yet.
+
+### Step 2 — Register each file as a Lovelace resource
+
+1. Open **Settings → Dashboards**.
+2. Open the three-dot menu (**⋮**) and choose **Resources**.
+3. Click **Add resource**.
+4. Set **URL** to `/local/thermia-itec/<filename>.js` (for example `/local/thermia-itec/thermia-pulse-v2.js`).
+5. Set **Resource type** to **JavaScript Module**.
+6. Save, then hard-reload the browser (Ctrl+Shift+R or Cmd+Shift+R).
+
+Repeat for every card you copied.
+
+### Step 3 — Add a view
+
+1. Open the dashboard and choose **Edit → ⋮ → Raw configuration editor**.
+2. Pick one of [optional/pulse-v2-view.yaml](optional/pulse-v2-view.yaml), [optional/orbit-view.yaml](optional/orbit-view.yaml) or [optional/flow-3d-view.yaml](optional/flow-3d-view.yaml).
+3. Replace `your_device` with your ESPHome device prefix (for example `thermia_itec`).
+4. Paste the view as a new item under `views:` and save.
+
+The 3D card loads Three.js (`three@0.128.0`) automatically from the jsDelivr CDN. To host Three.js yourself, copy it to `/config/www/three/` (keep the `build/` and `examples/jsm/` folders) and set `three_base: /local/three` on the card.
+
+If you have an external power meter and a daily energy sensor, add them under `entities:`:
+
+```yaml
+entities:
+  power: sensor.your_power_meter
+  energy: sensor.your_daily_energy
+```
 
 ## The Skriv view
 

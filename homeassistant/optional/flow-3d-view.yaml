@@ -1,0 +1,16 @@
+# Optional 3D panel view. Needs the JavaScript resource
+# /local/thermia-itec/thermia-flow-card-3d.js (JavaScript Module).
+# Replace your_device with your ESPHome entity prefix, see ../README.md.
+# Three.js (three@0.128.0) loads from the jsDelivr CDN by default.
+# To host it locally, copy three into /config/www/three/ and uncomment three_base.
+title: 3D
+path: flow_3d
+icon: mdi:cube-outline
+type: panel
+cards:
+  - type: custom:thermia-flow-card-3d
+    prefix: your_device
+    # three_base: /local/three
+    # entities:
+    #   power: sensor.your_power_meter
+    #   energy: sensor.your_daily_energy
