@@ -1,6 +1,6 @@
 # Troubleshooting
 
-Log lines quoted here come from the ESPHome log of the firmware.
+Log lines quoted here come from the ESPHome log of the firmware. Sections that name an older version (v40, v41) record how a fault was found; the current behaviour is described first in each section. The current version is V80a.
 
 ## Nothing happens after flashing
 
@@ -59,25 +59,25 @@ What to do:
 
 Avoid the problem: solder the wires or use screw terminals or locking connectors, at least for RO and the RS485 pair. The bus itself tolerated an open A to B reading (no terminator on the short bus) without errors.
 
-## `SESSION_WAITING` and `SESSION_WAITING_LONG` (v40c and later)
+## Pump restart while the ESP keeps running
 
-No valid traffic for 30 s (90 s for the long form). The ESP keeps the session and resumes when clean traffic returns (`SESSION_RESUMED`). If the pump was restarted while the ESP was running, the new challenge is answered after 30 s of waiting (`RECHALLENGE_ACCEPTED`), at most three times per boot; if it is not answered, `CHALLENGE_NOT_ANSWERED` says why. This was added in v40c and v40d and is still being tested.
+Since V60 the gateway no longer disarms when the pump starts a new session in the middle of a run. By default it acknowledges the event (`04A6`), keeps the session and locks every write. After a healthy read the setting writes are released again, and calendar and clock requests reopen. If the pump stays silent for 30 s the ESP falls back to its boot state and waits for the next challenge. If data does not return, restart the pump once more.
 
-## `SESSION_LOST 90s / REBOOT TO REARM`
+## `SESSION_WAITING` and `SESSION_WAITING_LONG`
 
-In firmware before v40c the session was silent for 90 s and the watchdog rebooted the ESP. The pump will not talk to the ESP again until the pump itself is restarted. Typical causes are a power loss on the ESP or the bus, or a run of failed gate checks. Wi-Fi is not needed for the session itself, only for Home Assistant.
-
-## `SESSION_ACTIVITY_TIMEOUT`
-
-No valid frame for 30 s after the export was complete. The ESP stops answering. Check the wiring and the bus.
+No valid traffic for 30 s (90 s for the long form). The ESP keeps the session and resumes when clean traffic returns (`SESSION_RESUMED`).
 
 ## Sensors show `unknown` or `unavailable` after a restart
 
 After the ESP reboots the sensors stay unavailable until the pump has started a new session and the pages have come in again (about 75 s for the settings, about 21 s for the runtime values). Settings keep their last value and show their age in a separate sensor.
 
-## The ESPHome API accepts one client
+## An OTA upload is refused
 
-Stop any log script before flashing, or the upload may be refused.
+Check that the key in `secrets.yaml` is the one the device was flashed with, and stop any log script that is connected to the device.
+
+## The history shows `PSRAM saknas` or `Arkivfel`
+
+`PSRAM saknas · historik avstängd` means the board has no usable PSRAM: check that it is an N16R8 module. `Arkivfel` means the stored history summary could not be read; V80a leaves the old bytes untouched. See [v80a.md](v80a.md).
 
 ## Home Assistant dashboard shows `Loading...` or `N/A`
 

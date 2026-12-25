@@ -1,16 +1,22 @@
 # Firmware building blocks
 
-The firmware (ESPHome, ESP32-S3 + MAX485) has a C++ lambda core with four main blocks and one supporting block. In the read-only versions (up to V41i) it is one YAML file and nothing in it writes to the pump: every transmission is a transport-level acknowledgement or the handshake answer. The blocks below describe that read path, which is the same in the write build.
+The firmware (ESPHome, ESP32-S3 + MAX485, ESP-IDF framework) is current as V80a. The source is not yet published.
 
-## Two files and one header, one firmware (write build, V43; V51 layout)
+## File layout
 
-The write build is split into two YAML files that ESPHome combines into one firmware at compile time:
+Only the main file sits in `esphome/`, next to your `secrets.yaml`. Everything it includes is in the `thermia/` subfolder, which must be copied with it.
 
-- **Main file** (`thermia_itec`): the bus, the handshake, the read-only sensors and the write sequence in the UART code.
-- **Package file** (`thermia_write_controls`, from V51 `thermia_write_v51.yaml`): the write entities (permission switch, target fields, buttons, hot water controls, calendar write, status) and the state variables behind them.
-- **Header** (from V51 `thermia_calendar.h`): the calendar transaction and its checks as plain C++ so that it can be tested on a computer without the pump.
+| File | Contents |
+|---|---|
+| `thermia_itec_v80a.yaml` | Main file: bus, handshake, read-only sensors, write sequence in the UART code |
+| `thermia/thermia_write_v60.yaml` | Write entities and their state |
+| `thermia/thermia_psram_v79.yaml`, `thermia_psram.h`, `thermia_v79_archive.h` | PSRAM history, statistics and the flash summary |
+| `thermia/thermia_v80.yaml`, `thermia_v80.h` | Bus gap, restart reason, hot water episode, logging |
+| `thermia/*calendar*.h`, `thermia_clock_sync.h`, `thermia_picker.h`, `thermia_lock.h` | Calendar and clock transactions and their checks |
+| `thermia/thermia_history.h` | Alarm history and archive |
+| `thermia/thermia_observation.h`, `thermia_v79_receive.h`, `thermia_dhw_status.h`, `thermia_status_text.h`, `thermia_refresh.h` | Observers, time stamps and status texts |
 
-The main file pulls the package in with an `!include` line, so all files must be in the same folder. They share global variables and cannot be compiled separately, and the write function cannot be removed by deleting the package. The read-only firmware is the earlier V41i. The split only keeps the part that can change settings in a small file that is easy to review. Entity names are the same as before. The write function itself is described in [write-function.md](write-function.md).
+The files share global variables and are compiled into one firmware; the write function cannot be removed by deleting one file. The calculation and transaction logic is kept in plain C++ headers so that it can be tested on a computer without the pump.
 
 ```mermaid
 flowchart LR
@@ -41,10 +47,11 @@ Log lines: `RESYNC`, `RX_GATE_FAIL`, `GATE_FAIL_SKIP`, `GATE_EXTRA_BYTES` (v40e)
 Makes the pump accept the ESP as its gateway and keeps the session alive.
 
 - Detects the pump's challenge (function 17) and calculates the answer. The calculation is checked against a known test vector at every boot.
-- Arms itself about 30 s after boot. It answers once per boot, plus a limited re-challenge after a pump restart (candidate in v40c to v40e).
-- Session rules: up to v41e the session stopped after 5 failed gates in a row. From v41f it stays armed and the status shows `Gate-fel pågår` until a clean page arrives. It reports waiting after 30 s without valid traffic (`SESSION_WAITING`), resume when clean traffic returns.
+- Arms itself after at least 30 s of uptime on a healthy bus.
+- A failed isolation gate skips one acknowledgement and keeps the session. After 30 s without valid traffic it reports waiting (`SESSION_WAITING`) and resumes when clean traffic returns.
+- A new pump session in the middle of a run (`04A6`) no longer disarms the gateway: writes are locked until a healthy read has followed.
 
-Log lines: `ARMED`, `CHALLENGE_RESPONSE_SENT`, `SESSION_WAITING`, `RECHALLENGE_ACCEPTED`, `CHALLENGE_NOT_ANSWERED`, `GATE_FAIL_LIMIT` (up to v41e). See [protocol-dcm.md](protocol-dcm.md).
+Log lines: `ARMED`, `CHALLENGE_RESPONSE_SENT`, `SESSION_WAITING`, `GATE_FAIL_SKIP`. See [protocol-dcm.md](protocol-dcm.md).
 
 ## 3. Export and acknowledgements
 
@@ -54,7 +61,7 @@ Takes in what the pump sends once the session is open and acknowledges it, trans
 - The runtime ring (10 pages, a full cycle about every 21 s) which carries all live values.
 - The mailbox poll (`0708`, every few seconds) with its stateful reply, the alarm page `085F`, and configuration pages the pump re-sends after a change on the display.
 
-Log lines: `CONFIG_EXPORT_COMPLETE`, `RUNTIME_PAGE_ACK_SENT`, `MAILBOX_0708_STATEFUL_REPLY`. From v41 the alarm page has its own scheduler and log lines (`ALARM_085F_REQUEST_START`, `ALARM_085F_REQUEST_TIMEOUT`, `ALARM_085F_WORDS`); see [alarms.md](alarms.md). See [registers.md](registers.md).
+Log lines: `CONFIG_EXPORT_COMPLETE`, `RUNTIME_PAGE_ACK_SENT`, `MAILBOX_0708_STATEFUL_REPLY`. The alarm page has its own scheduler and log lines (`ALARM_085F_REQUEST_START`, `ALARM_085F_REQUEST_TIMEOUT`, `ALARM_085F_WORDS`); see [alarms.md](alarms.md). See [registers.md](registers.md).
 
 ## 4. Decoding to sensors
 
@@ -66,13 +73,14 @@ Stores the words of each page and turns them into Home Assistant entities.
 
 Status of every sensor (verified, candidate, never seen, unknown): [sensors.md](sensors.md). Defrost example: [defrost.md](defrost.md).
 
-## 5. Diagnostics and health (supporting)
+## 5. Diagnostics, history and health (supporting)
 
 Not read from the pump.
 
-- ESP32 status: heap, largest free block, minimum free, PSRAM, loop time, uptime, reset reason, chip temperature, Wi-Fi. From v41g the `OBSERVE_V22` log line also carries `heap_free`, `heap_min` and `heap_block`.
-- Gateway health: bus OK, armed, time since last frame, frames seen, resync share, counters of pages and ACKs. From v41g also gate failures in a row and known extra frames seen as Home Assistant sensors.
-- The event log used for fault finding. A read-only capability report for other pump models is planned.
+- ESP32 status: heap, largest free block, minimum free, PSRAM, loop time, uptime, reset and restart reason, chip temperature, Wi-Fi.
+- Gateway health: bus OK, armed, time since last frame, bus gaps, resync share, counters of pages and ACKs.
+- PSRAM history and statistics, see [v80a.md](v80a.md).
+- The event log used for fault finding.
 
 ## Step by step: from a pump start to sensors in Home Assistant
 
@@ -105,7 +113,7 @@ sequenceDiagram
 ```
 
 1. **Self-test and listening.** The ESP checks its handshake calculation against a test vector and starts reading the bus.
-2. **Armed.** About 30 s after boot the log shows `ARMED`. A pump start before this is missed.
+2. **Armed.** Once it has run at least 30 s on a healthy bus the log shows `ARMED`. A pump start before this is missed.
 3. **Challenge.** Only when the pump itself starts does it send the challenge.
 4. **Answer.** If exactly one clean frame arrived and nobody else is talking, the ESP answers once. The pump shows the DCM symbol when it accepts.
 5. **Configuration export.** 31 pages, each ACKed and stored (32 s in this run, up to about 75 s).

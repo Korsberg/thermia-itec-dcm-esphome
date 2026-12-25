@@ -1,5 +1,7 @@
 # Pump display menus compared with the registers
 
+> This is a dated comparison (6 December 2026), made before V80a.
+
 Checked on 6 December 2026 against photos of the pump display (Service and Information menus) and the log from the same minutes. Pump clock on the display runs about 35 to 45 s ahead of the ESP clock. Camera file names are UTC.
 
 ## Information menu

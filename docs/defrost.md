@@ -1,5 +1,7 @@
 # The first captured defrost
 
+> This is a dated field record. Version numbers state the build that was running when the data was captured.
+
 Captured on **25 November 2026**, local time (Swedish time, UTC+1), between 11:59:44 and 12:02:07. The defrost itself lasted about two minutes. Before this, logging had run for days without a defrost, so the flags were only candidates. No other defrost was seen that day (checked against all logs and the Home Assistant history).
 
 Pump data arrives once per 21 s cycle, and each page is seen once per cycle, so all times below are accurate to about one cycle.

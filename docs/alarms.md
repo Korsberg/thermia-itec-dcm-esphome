@@ -13,7 +13,7 @@ The display menu is `LARM`. Entries there read `KOMM.FEL HUB-KORT`, `KOMM.FEL ON
 
 All five words of `085F` are `0000` when no alarm is active (observed for hours at a time).
 
-## Reading the active alarm (firmware v41d, candidate)
+## Reading the active alarm (candidate)
 
 The pump sends `085F` as a function 16 page, like the other pages. The ESP asks for it through its stateful reply to the mailbox poll (`0708`): bit `0x0080` in word 4 of the reply means "alarm page only".
 
@@ -38,7 +38,7 @@ The two communication errors do not notify because, on this installation, the al
 
 ## What Home Assistant shows
 
-Firmware v41d publishes one summary sensor, updated all at once so that the parts always belong together:
+The firmware publishes one summary sensor, updated all at once so that the parts always belong together:
 
 `TOKEN|status|<five words in hex>|<text>`
 
@@ -59,13 +59,13 @@ Firmware v41d publishes one summary sensor, updated all at once so that the part
 
 `Aktuell` means that `085F` was read recently while the session is up, not that the pump has no problem. Every published text is cut to 255 bytes (the Home Assistant state limit) on a UTF-8 boundary; a cut text ends in `+N fler (se råord)`. The raw words are always published in the separate hex sensor.
 
-The notification automations and the status sensors are published together with the firmware.
+Notification automations are not included in this repository.
 
 ## Alarm history (`0884`)
 
 Observed on 522 distinct captures:
 
-- 60 words are 8 records of 7 words: `[word0, 0, minute, hour, day, month, year-2000]`, newest first. All 522 captures fit. The minute is stored for a new record (13:12 and 13:15 on 26 Nov, 15:56 and 21:16 on 25 Nov) and was seen as `00` in older records. When it is zeroed is not known: some records kept their minute for hours, and all minutes disappeared together at some points (for example at 20:15 on 25 Nov). Home Assistant shows only the hour for every record in v41d (the text is built with a fixed `:00`), so a new alarm at 13:12 shows as 13:00 there.
+- 60 words are 8 records of 7 words: `[word0, 0, minute, hour, day, month, year-2000]`, newest first. All 522 captures fit. The minute is stored for a new record (13:12 and 13:15 on 26 Nov, 15:56 and 21:16 on 25 Nov) and was seen as `00` in older records. When it is zeroed is not known: some records kept their minute for hours, and all minutes disappeared together at some points (for example at 20:15 on 25 Nov). (Firmware v41d showed only the hour.)
 - A 10 x 6 layout fits only 522 of 5220 records, so it is not the layout.
 - The last four words (56 to 59) are always `0000 0000 0000 00hh`. When a new alarm pushes the list one step, `hh` becomes the hour of the record that left position 8. This held for every shift that could be followed (13 shifts across the captures). So the tail is the start of a **ninth** record, with the hour only.
 - Display entry *n* matches data record *n* (see the table). This replaces an earlier note that said *n* - 1.
@@ -122,3 +122,14 @@ The cause is unknown. The episodes happened with firmware v37 to v41d, so no sin
 ## Next time an alarm appears
 
 Photograph the `LARM` list on the display and write down the time, then compare with a new `0884` capture. That shows which words change for a new record and whether the type can be found among them.
+
+## Persistent archive and rows 9 and 10 (V77a and later)
+
+Page `0884` carries eight rows of seven words. The pump's list is longer, so the firmware keeps its own evidence.
+
+- **Archive:** up to 50 rows in ESP32 flash, newest first, with a checksum and duplicate protection. It stops on damaged data instead of overwriting. It keeps the largest number of rows seen at once for an hour, so it is not a count of separate faults.
+- **Rows 9 and 10:** reconstructed only from an unambiguous shift of the eight-row page, checked against the hour held in the last words, or restored from the archive. When the shift is ambiguous the log says which alternatives fit and nothing is guessed.
+- **Logging (V80):** `0884_SKIFT`, `0884_OSAKERT_SKIFT`, `0884_LAYOUT_VARNING` (the page no longer reads cleanly as seven words) and a raw line per `0884` page.
+- **Field check (22 December 2026, V78):** six rows matched dates and times on the display, including rows 9 and 10. Several rows were identical, so their order is unverified.
+
+Rows 9 and 10 remain **experimental**, and the alarm type of older rows is unknown. Keep the flash (do not erase NVS) when upgrading, or the archive is lost.

@@ -1,6 +1,33 @@
 # Changelog
 
-Firmware history (the YAML will be published under `esphome/`).
+Firmware history (the firmware source is not yet published).
+
+## V80a candidate (25 December 2026)
+
+Diagnostics and archive handling only; DCM logic, arming, acknowledgement gate, frame building, write permission, locks and calendar functions are unchanged from V80. Compiled for ESP32-S3 (RAM 49.5 %, flash 13.2 %) and host-tested (54 test programs, 0 failures). Long-term field verification is in progress. Details: [docs/v80a.md](docs/v80a.md).
+
+- The bus gap now counts from the last successful local transmission of any kind. It is not comparable with the earlier V80 measure, and the 150 s level needs recalibration in the field.
+- A missing or jumped clock no longer produces a gap estimate across restarts.
+- The short hot water episode during defrost requires the compressor to keep running and rejects hidden data gaps over 30 s.
+- A history summary in flash with an unknown format is preserved and reported as an archive error instead of being reset.
+
+## V80 candidate (24 December 2026)
+
+- Longest and latest bus gap, restart reason, once-a-minute heartbeat log.
+- Raw logging of alarm history pages, shifts and uncertain reconstruction of rows 9 and 10.
+- Short hot water episodes during defrost.
+- The 24 h heap difference ignores the first 30 minutes after boot.
+- Resync share no longer counts the expected single zero byte.
+
+## V79 (not released on its own, included in V80)
+
+- PSRAM history (about 401 kB): 7 days of pump-signal minutes, 24 h of compressor minutes, 4 096 events. No fallback to internal memory.
+- 24 h and 7 d circulation pump averages, compressor statistics, defrost statistics, hot water wait status.
+- A compact history summary in flash.
+
+## V78 field test (22 December 2026)
+
+Startup completed and the gateway received configuration and live data. Home Assistant recognised all 63 entities of the operating dashboard. The alarm archive loaded after restart. Six alarm history entries matched the dates and times on the controller display, including reconstructed rows 9 and 10; several were identical, so their order remains unverified.
 
 ## V78 frozen candidate (21 December 2026)
 

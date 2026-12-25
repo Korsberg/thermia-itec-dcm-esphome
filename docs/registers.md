@@ -1,5 +1,7 @@
 # Pages and registers
 
+> Version numbers (V49, v41g and so on) state the build in which a finding was made. The register map is used by the current V80a firmware.
+
 Status words used here:
 
 - **verified**: matched against the pump display, or the display value was changed one step, the register was seen to follow, and the value was changed back (settings), or the value followed a real event (live values)
