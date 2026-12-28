@@ -49,6 +49,8 @@ If you assigned the device to an area before adding it, or renamed it, your ids 
 2. **Settings → Dashboards → Add dashboard → New dashboard from scratch.**
 3. Open it, choose **Edit → ⋮ → Raw configuration editor**, and paste your edited file. For the two single views, paste the content as a new item under `views:`.
 
+The [English TH2 dashboard](thermia-dashboard-v80a-en.yaml) is also available. Firmware status values and select options remain in their original language. Both dashboards use the same entity setup below.
+
 ## Optional animated views
 
 Pulse V2, Orbit and 3D are optional. They are **not** part of the official dashboard, because each one needs a JavaScript file copied to Home Assistant and registered as a Lovelace resource. Fresh HACS-only installs of `thermia-dashboard-v80a.yaml` therefore never show "Custom element doesn't exist" for these cards.
