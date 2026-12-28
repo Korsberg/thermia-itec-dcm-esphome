@@ -1,20 +1,36 @@
 # Firmware building blocks
 
-The firmware (ESPHome, ESP32-S3 + MAX485, ESP-IDF framework) is current as V80a. The source is not yet published.
+The firmware (ESPHome, ESP32-S3 + MAX485, ESP-IDF framework) runs V80b on the reference installation. The source is maintained privately.
 
 ## File layout
 
 Only the main file sits in `esphome/`, next to your `secrets.yaml`. Everything it includes is in the `thermia/` subfolder, which must be copied with it.
 
-| File | Contents |
-|---|---|
-| `thermia_itec_v80a.yaml` | Main file: bus, handshake, read-only sensors, write sequence in the UART code |
-| `thermia/thermia_write_v60.yaml` | Write entities and their state |
-| `thermia/thermia_psram_v79.yaml`, `thermia_psram.h`, `thermia_v79_archive.h` | PSRAM history, statistics and the flash summary |
-| `thermia/thermia_v80.yaml`, `thermia_v80.h` | Bus gap, restart reason, hot water episode, logging |
-| `thermia/*calendar*.h`, `thermia_clock_sync.h`, `thermia_picker.h`, `thermia_lock.h` | Calendar and clock transactions and their checks |
-| `thermia/thermia_history.h` | Alarm history and archive |
-| `thermia/thermia_observation.h`, `thermia_v79_receive.h`, `thermia_dhw_status.h`, `thermia_status_text.h`, `thermia_refresh.h` | Observers, time stamps and status texts |
+`thermia_itec_v80b.yaml` is the entry point. It handles incoming bus pages, session state, transport replies and the guarded write dispatch. It includes four YAML packages and the headers listed below.
+
+| File in `thermia/` | Responsibility in V80b |
+| --- | --- |
+| `thermia_write_v60.yaml` | HA controls, write permission, request preparation and readback status. |
+| `thermia_lock.h` | Explains why a setting write would be refused from current session and bus state. |
+| `thermia_calendar.h` | Calendar page layout, snapshots and dated hot-water block transactions. |
+| `thermia_heat_calendar.h` | Dated heating setback periods and their save checks. |
+| `thermia_weekly_calendar.h` | Weekly slot selection, editing and readback checks. |
+| `thermia_picker.h` | Converts date/time picker values to and from panel fields. |
+| `thermia_clock_sync.h` | Compares HA and panel time and checks calendar boundaries before a clock correction. |
+| `thermia_refresh.h` | Tracks manual calendar rereads, progress and completion. |
+| `thermia_v79_receive.h` | Records the received mask and page age using the same reception timestamp. |
+| `thermia_dhw_status.h` | Classifies the hot-water phase from fresh observations. |
+| `thermia_observation.h` | Tracks hot-water cycles, pump samples, transitions and diagnostic counters. |
+| `thermia_status_text.h` | Formats calendar obstacles and pump/session contact for HA. |
+| `thermia_history.h` | Decodes alarm history and maintains evidence for reconstruction and the alarm archive. |
+| `thermia_psram_v79.yaml` | Connects cached readings and HA entities to external-memory statistics. |
+| `thermia_psram.h` | Stores pump and compressor statistics and events. Measures defrost and compares flags and the candidate counter. |
+| `thermia_v79_archive.h` | Maintains a persistent summary of selected events and cycles. |
+| `thermia_v80.yaml` | Publishes bus gaps, restart and operational diagnostics. |
+| `thermia_v80.h` | Computes V80 bus-gap and hot-water episode diagnostics. |
+| `thermia_v80b.yaml` | Samples cached pages for disturbance captures and exposes V80b diagnostic entities. |
+| `thermia_v80b.h` | Counts disturbance causes, tolerated zeros and calendar recovery observations. |
+| `thermia_v80b_history.h` | Captures surrounding samples in PSRAM and follows alarm observations from 085F to 0884. |
 
 The files share global variables and are compiled into one firmware; the write function cannot be removed by deleting one file. The calculation and transaction logic is kept in plain C++ headers so that it can be tested on a computer without the pump.
 
@@ -24,6 +40,9 @@ flowchart LR
     RX --> SES["2. Gateway session<br/>and handshake"]
     SES --> EXP["3. Export and<br/>acknowledgements"]
     EXP --> DEC["4. Decoding<br/>to sensors"]
+    DEC --> OBS["V80b observations: defrost, pumps, alarm order"]
+    RX -. disturbances .-> CAP["PSRAM capture and log"]
+    OBS --> HA
     DEC --> HA["Home Assistant"]
     SES -. status .-> DIAG["5. Diagnostics<br/>and health"]
     RX -. counters .-> DIAG
@@ -41,6 +60,8 @@ Reads the RS485 line (9600 baud, 8E1) and assembles Modbus RTU frames.
 - Holds the **isolation gate**: a runtime page is acknowledged only if it arrived alone, with nothing else pending in the UART. A page that fails the gate is not acknowledged, and nothing is ever acknowledged because of what else was on the line.
 
 Log lines: `RESYNC`, `RX_GATE_FAIL`, `GATE_FAIL_SKIP`, `GATE_EXTRA_BYTES` (v40e), `GATE_FAIL_LIMIT_REACHED` and `KNOWN_EXTRA_FRAME_SEEN` (v41f). See [troubleshooting.md](troubleshooting.md).
+
+Some local installations also include an optional `thermia_archive_seed.h` with device-specific alarm history. The portable firmware starts its archive from observations.
 
 ## 2. Gateway session and handshake
 

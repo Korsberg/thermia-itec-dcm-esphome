@@ -1,4 +1,4 @@
-# Guarded write controls (V80a)
+# Guarded write controls (V80b)
 
 > **Test scope.** The write functions have been exercised on one Thermia iTec XT10 with display firmware CM930 2.4.0, mostly with earlier builds. V79 added one reception time stamp used by the calendar checks; V80 and V80a did not change the write, lock or calendar code. TOP-UP remains experimental. Writing settings to a heat pump can change how it heats and can cause damage or extra cost. Use at your own risk. The firmware source is not yet published.
 

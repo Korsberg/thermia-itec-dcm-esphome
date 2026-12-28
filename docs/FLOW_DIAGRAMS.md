@@ -1,6 +1,6 @@
 # Thermia iTec DCM gateway – firmware flows
 
-This guide explains how the ESPHome gateway receives information from a Thermia heat pump and exposes it in Home Assistant. It describes the read path of the current V80a firmware in simplified form; guarded writes are described in [write-function.md](write-function.md).
+This guide explains how the ESPHome gateway receives information from a Thermia heat pump and exposes it in Home Assistant. It describes the read path of the current V80b firmware in simplified form; guarded writes are described in [write-function.md](write-function.md).
 
 ## From heat pump to Home Assistant
 
@@ -17,7 +17,7 @@ flowchart LR
     E -->|"responses and ACKs"| B
 ```
 
-The ESP32 receives pump data and sends protocol responses on the bus. The firmware does not write heat pump settings. An ACK is a transport acknowledgement; it does not change a setpoint.
+The ESP32 receives pump data and sends protocol responses on the bus. Explicit user requests can also change selected settings through the guarded write path. An ACK is a transport acknowledgement; it does not change a setpoint.
 
 ## Startup and configuration
 
@@ -83,7 +83,7 @@ flowchart TD
     B -->|"No activity for 30 s"| C["SESSION_WAITING<br/>session retained"]
     C -->|"Clean traffic returns"| A
     B -->|"Pump starts a new session mid-run (04A6)"| D["ACK, keep session,<br/>lock all writes"]
-    D -->|"Healthy read"| E["Writes released again<br/>(calendar and clock reopen)"]
+    D -->|"Two fresh 0820 reads"| E["Session healthy<br/>each writer checks its own guards"]
     E --> A
     D -->|"Pump silent for 30 s"| F["Back to boot state,<br/>armed for the next challenge"]
 ```
@@ -154,6 +154,23 @@ flowchart TD
 ```
 
 `INGET|Aktuell` means that `085F` was read recently while the session is up, not that the pump has no problem. Which bits notify and which are only shown is in [alarms.md](alarms.md), together with the alarm history `0884` and what is still unknown. The checks run in the order shown: a quiet bus has priority over everything else.
+
+## V80b observations
+
+```mermaid
+flowchart TD
+    A["Cached runtime pages"] --> B["0820 flag edges and duration"]
+    A --> C["0864 heat source and 0834 candidate counter"]
+    B --> D["Defrost comparison in HA"]
+    C --> D
+    A --> E["Recent samples in PSRAM"]
+    F["Calendar disturbance or tolerated double zero"] --> E
+    E --> G["V80B_HIST log after capture closes"]
+    H["085F bit observed"] --> I["Compare successive 0884 heads"]
+    I --> J["Change observed / order unknown / timeout"]
+```
+
+See the [field guide](v80b.md) for counter validity, capture limits and pump statistics.
 
 ## Current limits
 

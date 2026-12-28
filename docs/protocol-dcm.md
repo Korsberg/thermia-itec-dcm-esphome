@@ -50,7 +50,7 @@ Only dynamic data (the ten runtime pages, plus occasional single reads such as `
 
 ## Session handling
 
-| Rule | Behaviour (V80a) |
+| Rule | Behaviour (V80b) |
 |---|---|
 | Arming | At least 30 s of uptime, 100 valid frames and 30 s without resynchronisation problems. |
 | Isolation gate | Before ACKing a runtime page the ESP checks that the page arrived alone. A failed gate skips that one ACK (the pump re-sends the page) and the session is kept. |
