@@ -133,3 +133,7 @@ Page `0884` carries eight rows of seven words. The pump's list is longer, so the
 - **Field check (22 December 2026, V78):** six rows matched dates and times on the display, including rows 9 and 10. Several rows were identical, so their order is unverified.
 
 Rows 9 and 10 remain **experimental**, and the alarm type of older rows is unknown. Keep the flash (do not erase NVS) when upgrading, or the archive is lost.
+
+## V80b ordering check
+
+Bit `0x0800` starts an observation window of up to 60 minutes. An unchanged `0884` head observed after the bit followed by a changed head establishes the observed order. The alarm type of older rows remains unknown. See [V80b](v80b.md).

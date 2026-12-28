@@ -4,11 +4,11 @@
 
 A local emulation of the Thermia online gateway (DCM) for the **Thermia iTec XT10** air/water heat pump, running on an **ESP32-S3** with an RS485 transceiver and **ESPHome**. Home Assistant reads the pump's runtime values and menu settings over the pump's own service bus, without a cloud service or vendor app. A small set of settings and calendar periods can also be written through guarded controls.
 
-> **Current version: V80a (25 December 2026), release candidate in preparation.** V80a compiles for the ESP32-S3 and its host tests pass. Long-term field verification on the reference pump is still in progress, so treat the new V80a diagnostics as unverified. The firmware source and the handshake code are **not yet published** in this repository.
+> **V80b is in field use on the reference XT10.** This public repository contains documentation and Home Assistant examples. Firmware is maintained privately.
 
-New here? Start with [How it works, in plain words](docs/how-it-works.md). Everything new in this version is described in [docs/v80a.md](docs/v80a.md).
+New here? Start with [How it works, in plain words](docs/how-it-works.md). See [the V80b field guide](docs/v80b.md) for the current readings and their limits.
 
-## Highlights in V80a
+## Features inherited from V80a
 
 | Feature | What you get |
 |---|---|
@@ -84,7 +84,7 @@ Make the connections solid (solder, screw terminals or locking connectors), espe
 
 ## Installation
 
-> The firmware source is not yet published here, so steps 2 and 3 cannot be followed with this repository alone yet.
+> Building the gateway requires access to the private firmware sources.
 
 **Requirements:** ESPHome (V80a was compiled with 2026.10.2; older versions are untested), Home Assistant with the ESPHome integration, and HACS for the dashboard cards.
 
@@ -93,7 +93,7 @@ Make the connections solid (solder, screw terminals or locking connectors), espe
 
    ```
    esphome/
-     thermia_itec_v80a.yaml     main file
+     thermia_itec_v80b.yaml     main file
      secrets.yaml               your own, never commit it
      thermia/                   included .h and .yaml files
    ```
@@ -107,7 +107,7 @@ Make the connections solid (solder, screw terminals or locking connectors), espe
    ```
 
    The same key protects the API and OTA updates. When upgrading a running device, keep its key. The all-zero key is rejected by ESPHome.
-3. **Compile and flash:** `esphome run thermia_itec_v80a.yaml` (USB the first time, then OTA). The time zone is set to `Europe/Stockholm`; change it if you live elsewhere. Do not erase flash or NVS when upgrading, or the stored alarm archive is lost.
+3. **Compile and flash:** `esphome run thermia_itec_v80b.yaml` (USB the first time, then OTA). The time zone is set to `Europe/Stockholm`; change it if you live elsewhere. Do not erase flash or NVS when upgrading, or the stored alarm archive is lost.
 4. **Add the device** to Home Assistant through the ESPHome integration.
 5. **Restart the pump** once the log shows `ARMED` (the ESP needs at least 30 s of uptime and a quiet, healthy bus). The pump sends its gateway challenge only when it starts. The DCM symbol then appears on the pump's main screen.
 6. **Wait** for the 31 configuration pages (about 75 s). Runtime pages then arrive about every 21 s. The 24 h and 7 d statistics fill up over time.
@@ -130,12 +130,12 @@ The PSRAM buffers are allocated at run time and are not part of these figures.
 
 ## Guarded writes
 
-V80a can change a fixed set of heating and hot water settings, TOP-UP, dated and weekly calendar periods and the pump clock. Write permission is off after every ESP restart, is used for one change at a time, and a change counts as done only when the pump reports it back. There is no automatic retry. Anyone who can use these entities in Home Assistant can change your heat pump, so limit access to the **Skriv** view. Read [docs/write-function.md](docs/write-function.md) before using it.
+V80b can change a fixed set of heating and hot water settings, TOP-UP, dated and weekly calendar periods and the pump clock. Write permission is off after every ESP restart, is used for one change at a time, and a change counts as done only when the pump reports it back. There is no automatic retry. Anyone who can use these entities in Home Assistant can change your heat pump, so limit access to the **Skriv** view. Read [docs/write-function.md](docs/write-function.md) before using it.
 
 ## Status and known limits
 
 - Verified on **one** installation (iTec XT10, Total EQ, CM930 2.4.0).
-- V80a: compiled and host-tested; 24–48 hours of natural operation is still to be confirmed.
+- V80b field checks cover defrost timing, disturbance captures and alarm ordering.
 - Alarm rows 9 and 10 are experimental. Identical rows cannot be ordered, and the alarm type of older rows is unknown.
 - The 150 s bus-gap level is an observation threshold, not a proven alarm limit. The gap measures the last successful local transmission, not that the pump received it.
 - Sensors marked candidate have not been confirmed against the pump display.
@@ -144,6 +144,7 @@ V80a can change a fixed set of heating and hot water settings, TOP-UP, dated and
 
 | Document | Contents |
 |---|---|
+| [docs/v80b.md](docs/v80b.md) | Current field build and diagnostic limits |
 | [docs/v80a.md](docs/v80a.md) | What V80a contains: history, statistics, diagnostics, limits |
 | [docs/how-it-works.md](docs/how-it-works.md) | How it works, in plain words |
 | [docs/firmware.md](docs/firmware.md) | The firmware's building blocks and file layout |
@@ -162,8 +163,7 @@ V80a can change a fixed set of heating and hot water settings, TOP-UP, dated and
 
 ## Roadmap
 
-- Publish the V80a firmware source (without private data) under `esphome/`.
-- Confirm V80a in long-term operation and review the remaining candidate sensors.
+- Observe V80b in long-term operation and review the remaining candidate sensors.
 - Shorter, device-independent entity names.
 - Test on more installations.
 

@@ -6,6 +6,8 @@ Captured on **25 November 2026**, local time (Swedish time, UTC+1), between 11:5
 
 Pump data arrives once per 21 s cycle, and each page is seen once per cycle, so all times below are accurate to about one cycle.
 
+For the current definition of duration and the counter check, see [V80b](v80b.md). The capture below records an earlier build.
+
 ## Timeline
 
 | Time | What |

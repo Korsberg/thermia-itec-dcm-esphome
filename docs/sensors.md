@@ -1,6 +1,6 @@
 # Sensors
 
-Status of the sensors and flags exposed by the firmware (V80a). Most verification notes date from the version in which a signal was first studied. Where a register is described, see [registers.md](registers.md). Entity ids in Home Assistant are built from the area, the device's friendly name and the sensor name, and are fixed when the entity is first registered; names in the firmware will be shortened in a later version.
+Status of the sensors and flags exposed by the firmware (V80b). Most verification notes date from the version in which a signal was first studied. Where a register is described, see [registers.md](registers.md). Entity ids in Home Assistant are built from the area, the device's friendly name and the sensor name, and are fixed when the entity is first registered; names in the firmware will be shortened in a later version.
 
 Status words: **verified** (matched against the pump display or a real event), **candidate** (plausible, not confirmed), **never seen** (the sensor exists but the pump has not set it yet), **unknown**.
 
@@ -119,3 +119,7 @@ All of these are derived by the firmware from data it already receives. None has
 ## Names with `kandidat` and `LAB`
 
 Entity names that still contain `kandidat` are unconfirmed signals; `LAB` marks research sensors. The official dashboard shows neutral labels but uses the same entities. Confirmed names will be cleaned up in a later version, which gives new entity ids on new installations.
+
+## V80b diagnostics
+
+See [V80b readings and limits](v80b.md) for disturbance history, pump ranges, alarm follow-up and defrost timing.

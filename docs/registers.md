@@ -1,6 +1,6 @@
 # Pages and registers
 
-> Version numbers (V49, v41g and so on) state the build in which a finding was made. The register map is used by the current V80a firmware.
+> Version numbers (V49, v41g and so on) state the build in which a finding was made. The register map is used by the current V80b firmware.
 
 Status words used here:
 
@@ -192,3 +192,5 @@ Caveats: a weekday-only change on the display did not always produce a fresh pag
 ## Installation data
 
 Serial number is in `06F2/06F3`; COMM.KIT and MAIN MICOM versions are in `07E4`.
+
+In V80b the high byte of `0834` word 10 is a candidate defrost counter. See the [comparison criteria](v80b.md).

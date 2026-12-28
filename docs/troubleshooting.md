@@ -1,6 +1,6 @@
 # Troubleshooting
 
-Log lines quoted here come from the ESPHome log of the firmware. Sections that name an older version (v40, v41) record how a fault was found; the current behaviour is described first in each section. The current version is V80a.
+Log lines quoted here come from the ESPHome log of the firmware. Sections that name an older version (v40, v41) record how a fault was found; the current behaviour is described first in each section. The current version is V80b.
 
 ## Nothing happens after flashing
 
@@ -92,3 +92,7 @@ The summary sensor starts with `LARM|`, `INGET|` or `OKÄNT|`, followed by a sta
 This installation has the wall-mounted Thermia room sensor (an accessory) connected to the pump. Later logs show that the extra frames come from slave `0x0A`, the room sensor slot. The pump polls it about every 4.2 s and the reply carries the room temperature (21.5 °C and 20.6 °C were seen, matching the wall sensor display). The frames that fail the gate are exception replies from that address, not from the gateway. The ESP never transmits to or as `0x0A`.
 
 On 4 December they arrived about every 21 s from 11:59 to 19:03, which kept the gate failing; since V45 they are recognised and acknowledged (see the [changelog](../CHANGELOG.md)). They became rare after 19:03. Possible causes (the room sensor was used shortly before, a defrost came at the same time) are not proven.
+
+## Investigating a V80b disturbance
+
+Read `V80B_HIST` with its cause, relative time and validity bits. Check dropped frames separately. Capture data can be truncated and requires PSRAM. A double zero split across receive callbacks can escape the double-zero counter.

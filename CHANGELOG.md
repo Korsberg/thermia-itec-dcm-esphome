@@ -1,5 +1,9 @@
 # Changelog
 
+## V80b (field build)
+
+Added disturbance captures, alarm ordering diagnostics, pump speed distributions and a separate defrost counter comparison. Updated rolling compressor statistics at minute boundaries. See [field guide](docs/v80b.md).
+
 Firmware history (the firmware source is not yet published).
 
 ## V80a candidate (25 December 2026)

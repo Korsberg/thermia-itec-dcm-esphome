@@ -1,5 +1,7 @@
 # Home Assistant
 
+The published dashboard is the V80a baseline. For additional entities available with the V80b firmware, see [V80b](../docs/v80b.md).
+
 | File | What it is |
 |---|---|
 | `thermia-dashboard-v80a.yaml` | The official V80a dashboard: nine views (Översikt, Värme, Varmvatten, Utedel och avfrostning, Driftstatistik, ESP32 och DCM, Larm och service, Diagnostik, Skriv). Labels are Swedish. |
