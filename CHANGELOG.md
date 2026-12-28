@@ -1,5 +1,9 @@
 # Changelog
 
+## Home Assistant dashboard
+
+The official dashboard now uses TH2, with dedicated energy and LAB views. See the [installation-specific entity mappings](homeassistant/README.md#th2-dashboard-setup).
+
 ## V80b (field build)
 
 Added disturbance captures, alarm ordering diagnostics, pump speed distributions and a separate defrost counter comparison. Updated rolling compressor statistics at minute boundaries. See [field guide](docs/v80b.md).
