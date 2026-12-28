@@ -4,14 +4,26 @@ The published dashboard is the V80a baseline. For additional entities available 
 
 | File | What it is |
 |---|---|
-| `thermia-dashboard-v80a.yaml` | The official V80a dashboard: nine views (Översikt, Värme, Varmvatten, Utedel och avfrostning, Driftstatistik, ESP32 och DCM, Larm och service, Diagnostik, Skriv). Labels are Swedish. |
+| `thermia-dashboard-v80a.yaml` | Official Swedish TH2 dashboard (nine views). |
 | `graphs-view.yaml` | Optional single view with degree-minute, compressor and defrost graphs. |
 | `esp32-status-view.yaml` | Optional single view with memory, chip, network and gateway status. |
 | [optional/pulse-v2-view.yaml](optional/pulse-v2-view.yaml) | Optional animated Pulse V2 panel view. |
 | [optional/orbit-view.yaml](optional/orbit-view.yaml) | Optional animated Orbit panel view. |
 | [optional/flow-3d-view.yaml](optional/flow-3d-view.yaml) | Optional animated 3D panel view. |
 
-The official dashboard and the two extra HACS views use only entities provided by the V80a firmware. No energy meter or local helper sensors are needed.
+## TH2 dashboard setup
+
+[Download the dashboard YAML](thermia-dashboard-v80a.yaml). The nine views are Översikt, Värme, Varmvatten, Utedel & avfrostning, Energi, ESP32 & DCM, Larm & service, LAB · signaler and Skriv. The file is the V80a dashboard layout and can also be used with V80b.
+
+Replace `your_device` throughout the YAML with your ESPHome device's entity prefix. Check a few IDs in Developer tools → States, particularly after renaming a device. The dashboard also references these installation-specific HA sensors:
+
+| Example sensor IDs | Used for |
+| --- | --- |
+| `sensor.thermia_power_sum`, `sensor.thermia_dagsforbrukning` | Measured power and daily energy history |
+| `sensor.thermia_dag_*`, `sensor.thermia_manad_*`, `sensor.thermia_ar_*` | Daily, monthly and yearly energy. Each group uses the suffixes `totalt`, `varme`, `varmvatten`, `avfrostning` and `standby`. |
+| `sensor.thermia_element_borvarde` | Heating circuit target in the Värme view |
+
+Map these IDs to your own helpers or omit the corresponding cards or rows if you do not collect those values. Install Mushroom, button-card, expander-card, restriction-card, logbook-card and card-mod from HACS before importing the YAML.
 
 ## Required custom cards (HACS)
 

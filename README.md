@@ -19,7 +19,7 @@ New here? Start with [How it works, in plain words](docs/how-it-works.md). See [
 | **Restart reason** | Tells power-on, OTA, other software restart, crash, watchdog and brown-out apart. |
 | **Hot water episodes** | Records short compressor runs for hot water during a defrost that are not followed as a normal charge. |
 | **Persistent summary** | The ten latest hot water cycles and defrosts, recent events and the alarm archive survive a restart; archive writes are counted. |
-| **Official Home Assistant dashboard** | Nine views, built only on entities from this firmware. See [homeassistant/](homeassistant/README.md). Optional animated Pulse V2, Orbit and 3D views are documented there as well. |
+| **Official Home Assistant dashboard** | Nine Swedish TH2 views, including Energi, LAB · signaler and Skriv. The energy cards and heating target use local HA sensors. See [homeassistant/](homeassistant/README.md). Optional animated Pulse V2, Orbit and 3D views are documented there as well. |
 | **Guarded writes** | Heating and hot water settings, dated and weekly calendar periods and the pump clock. Off after every restart. See [docs/write-function.md](docs/write-function.md). |
 
 The PSRAM buffers are volatile: the event ring and the 24 h / 7 d statistics start over after a restart. Only the summary and the alarm archive are kept in flash.
