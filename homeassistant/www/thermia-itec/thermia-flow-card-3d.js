@@ -498,11 +498,11 @@ class ThermiaFlowCard3D extends HTMLElement {
     t("t_exv", this._f(this._num("exv"), 0, " %"));
     t("t_cur", this._f(this._num("current"), 1, " A"));
     const pc = this._num("pump_cond"), ph = this._num("pump_heat");
-    t("t_pc", "Kondensorpump (kand.) " + this._f(pc, 0, " %"));
-    t("t_ph", "Värmekretspump (kand.) " + this._f(ph, 0, " %"));
-    t("t_supply_target", "Fram bör (kand.) " + this._f(this._num("supply_target"), 0, " °C"));
+    t("t_pc", "Kondensorpump " + this._f(pc, 0, " %"));
+    t("t_ph", "Värmekretspump " + this._f(ph, 0, " %"));
+    t("t_supply_target", "Fram bör " + this._f(this._num("supply_target"), 0, " °C"));
     const flow = this._state("flow_switch");
-    t("t_flow", "Flödesvakt (kand.): " + (flow === "on" ? "på" : flow === "off" ? "av" : "–"));
+    t("t_flow", "Flödesvakt: " + (flow === "on" ? "på" : flow === "off" ? "av" : "–"));
     const ci = this._num("cond_in"), co = this._num("cond_out");
     {
       let condDt = this._num("cond_dt");

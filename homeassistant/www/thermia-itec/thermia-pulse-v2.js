@@ -149,7 +149,7 @@ const SVG = `
 <g id="g_pumps"><rect class="box" x="365" y="75" width="260" height="210" rx="18"/>
  <text x="383" y="100" class="lbl">KOMPRESSOR · UTEDEL</text>
  <g transform="translate(495 164) scale(.70)"><circle r="68" fill="none" stroke="#1b2a4d" stroke-width="2"/><g class="sp" id="ring"><circle r="62" fill="none" stroke="#3df2ff" stroke-width="3" stroke-dasharray="38 22" filter="url(#glow)"/></g><g class="sp2" id="ring2"><circle r="52" fill="none" stroke="#b36bff" stroke-width="2" stroke-dasharray="10 17"/></g><text id="t_hz" y="8" text-anchor="middle" class="big glowtxt">0</text><text y="28" text-anchor="middle" class="unit">Hz</text></g>
- <rect class="tile" x="391" y="229" width="208" height="40" rx="10"/><g transform="translate(416 249) scale(.46)"><circle class="pumpbody" r="28"/><g id="pa_g">${impeller("sp imp")}</g></g><text x="435" y="244" class="unit">Kondensorpump · kand.</text><text id="t_pa" x="435" y="261" class="val" style="font-size:15px">–</text>
+ <rect class="tile" x="391" y="229" width="208" height="40" rx="10"/><g transform="translate(416 249) scale(.46)"><circle class="pumpbody" r="28"/><g id="pa_g">${impeller("sp imp")}</g></g><text x="435" y="244" class="unit">Kondensorpump</text><text id="t_pa" x="435" y="261" class="val" style="font-size:15px">–</text>
 </g>
 <!-- Buffert -->
 <g><rect class="box" x="700" y="75" width="270" height="210" rx="18"/><text x="718" y="100" class="lbl">BUFFERTTANK</text><text x="718" y="119" class="unit">värmekrets · 60 liter</text><rect x="807" y="138" width="60" height="90" rx="24" fill="#14295e" stroke="#3df2ff" stroke-width="2"/><path d="M814 209 Q825 202 837 209 T860 209" fill="none" stroke="#3df2ff" stroke-width="2" opacity=".55"/><text id="t_buffer" x="837" y="187" text-anchor="middle" class="val">–</text><text x="837" y="258" text-anchor="middle" class="unit">temperatur</text>
@@ -272,14 +272,14 @@ class ThermiaPulseV2Card extends HTMLElement {
     $("ring").style.opacity = running ? 1 : 0.3; $("ring2").style.opacity = running ? 1 : 0.3; $("fan").style.opacity = (running || rpm > 0) ? 1 : 0.4;
     this._set("t_ute", fmt(this._n("outdoor"), 0, "°")); this._set("t_omg", "utedel " + fmt(this._n("outdoor_unit"), 1, "°"));
     this._set("t_hz", Number.isFinite(hz) ? Math.round(hz) : "–");
-    this._set("t_supply_target", "Fram bör (kand.) " + fmt(this._n("supply_target"), 0, "°"));
+    this._set("t_supply_target", "Fram bör " + fmt(this._n("supply_target"), 0, "°"));
     const fram = this._n("el_fram"), ret = this._n("el_ret"), valid = this._on("el_valid");
     // Pump command controls motion independently of the observed temperature difference.
     flag("p_heat", fresh && pb>0 && pb<=100);
     this._set("t_fram", fmt(fram, 0, "°")); this._set("t_ret", fmt(ret, 0, "°"));
     $("t_fram").setAttribute("class", "val" + (valid ? "" : " held")); $("t_ret").setAttribute("class", "val" + (valid ? "" : " held"));
     this._set("t_rum", "rum " + fmt(this._n("room"), 1, "°") + " · mål " + fmt(this._n("room_set"), 1, "°"));
-    this._set("t_hstate", mode === "heat" ? "v\u00e4rmer" : mode === "defrost" ? "avfrostar" : (fresh && pb>0 && pb<=100) ? "cirk. (kand.)" : "vilar"); $("t_hstate").style.fill = mode === "heat" ? "#ff8a3d" : mode === "defrost" ? "#8fdcff" : "#6f8fc4";
+    this._set("t_hstate", mode === "heat" ? "v\u00e4rmer" : mode === "defrost" ? "avfrostar" : (fresh && pb>0 && pb<=100) ? "" : "vilar"); $("t_hstate").style.fill = mode === "heat" ? "#ff8a3d" : mode === "defrost" ? "#8fdcff" : "#6f8fc4";
     // varmvatten
     const top = this._n("dhw_top"), mid = this._n("dhw_mid"), tank = this._n("tank");
     const lvl = Number.isFinite(top) ? Math.max(0.05, Math.min(1, (top - 25) / 40)) : 0; const h = 80 * lvl;
