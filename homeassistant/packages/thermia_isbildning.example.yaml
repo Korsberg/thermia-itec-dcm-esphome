@@ -1,0 +1,35 @@
+# Example Home Assistant package: ice build-up on the outdoor evaporator coil (Thermia iTec, page 0820).
+# Put this file in a packages folder included from configuration.yaml, for example:
+#   homeassistant:
+#     packages: !include_dir_named packages
+# Then reload template entities: Developer tools -> YAML -> Template entities. No restart needed.
+#
+# Ice build-up = outdoor unit ambient (0820 word 5) - Koldmedium 2 (0820 word 4), in K.
+# Koldmedium 2 is the outdoor evaporator coil. As ice builds up, the coil gets colder than the ambient air and the difference grows.
+# During defrost, Koldmedium 2 holds a plateau around 0.0 °C while the ice melts.
+#
+# The sensor only has a value while the compressor runs ("Utedel i drift (0820 b9)" = on).
+# While the compressor is stopped the sensor is "unavailable", so graphs show a gap instead of a misleading 0.
+# Both source sensors exist in firmware V81 and later; no new firmware is needed.
+#
+# Replace "thermia_itec" with your ESPHome device prefix (check Developer tools -> States).
+template:
+  - sensor:
+      - name: "Thermia isbildning (omgivning − köldm.2)"
+        unique_id: thermia_isbildning_omgivning_koldm2
+        unit_of_measurement: "K"
+        state_class: measurement
+        icon: mdi:snowflake-thermometer
+        availability: >
+          {% set amb = 'sensor.thermia_itec_thermia_utedel_omgivningstemperatur_0820' %}
+          {% set coil = 'sensor.thermia_itec_thermia_koldmedium_2_0820' %}
+          {{ is_state('binary_sensor.thermia_itec_thermia_utedel_i_drift_0820_b9', 'on')
+             and states(amb) | is_number and states(coil) | is_number }}
+        state: >
+          {% set amb = states('sensor.thermia_itec_thermia_utedel_omgivningstemperatur_0820') | float %}
+          {% set coil = states('sensor.thermia_itec_thermia_koldmedium_2_0820') | float %}
+          {{ (amb - coil) | round(1) }}
+        attributes:
+          omgivning_utedel: "{{ states('sensor.thermia_itec_thermia_utedel_omgivningstemperatur_0820') }}"
+          koldmedium_2: "{{ states('sensor.thermia_itec_thermia_koldmedium_2_0820') }}"
+          avfrostning: "{{ is_state('binary_sensor.thermia_itec_thermia_avfrostning_pagar_alla', 'on') }}"

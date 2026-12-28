@@ -10,6 +10,7 @@ The published dashboard is the V80a baseline. For additional entities available 
 | [optional/pulse-v2-view.yaml](optional/pulse-v2-view.yaml) | Optional animated Pulse V2 panel view. |
 | [optional/orbit-view.yaml](optional/orbit-view.yaml) | Optional animated Orbit panel view. |
 | [optional/flow-3d-view.yaml](optional/flow-3d-view.yaml) | Optional animated 3D panel view. |
+| [packages/thermia_isbildning.example.yaml](packages/thermia_isbildning.example.yaml) | Optional Home Assistant package: ice build-up template sensor for the refrigerant card. |
 
 ## TH2 dashboard setup
 
@@ -53,7 +54,7 @@ The [English TH2 dashboard](thermia-dashboard-v80a-en.yaml) is also available. F
 
 ## Optional animated views
 
-Pulse V2, Orbit and 3D are optional. They are **not** part of the official dashboard, because each one needs a JavaScript file copied to Home Assistant and registered as a Lovelace resource. Fresh HACS-only installs of `thermia-dashboard-v80a.yaml` therefore never show "Custom element doesn't exist" for these cards.
+Pulse V2, Orbit, 3D and the refrigerant circuit card are optional. They are **not** part of the official dashboard, because each one needs a JavaScript file copied to Home Assistant and registered as a Lovelace resource. Fresh HACS-only installs of `thermia-dashboard-v80a.yaml` therefore never show "Custom element doesn't exist" for these cards.
 
 The JavaScript cards live in [`www/thermia-itec/`](www/thermia-itec/). Each card builds default entity ids from `prefix` (default `thermia_itec`) as `{prefix}_thermia_…`. You can still override individual ids with `entities:`.
 
@@ -66,6 +67,7 @@ Copy the `.js` file(s) you want from `homeassistant/www/thermia-itec/` to `/conf
 - `thermia-pulse-v2.js`
 - `thermia-orbit.js`
 - `thermia-flow-card-3d.js`
+- `thermia-koldmedium-card.js`
 
 Create the `thermia-itec` folder under `/config/www/` if it does not exist yet.
 
@@ -96,6 +98,28 @@ entities:
   power: sensor.your_power_meter
   energy: sensor.your_daily_energy
 ```
+
+### Köldmediekort (refrigerant circuit card)
+
+`thermia-koldmedium-card.js` is an optional read-only card. It draws the refrigerant circuit from page `0820`:
+
+compressor (Hz) → hot gas (Tryckrör, compressor temperature) → condenser (Condenser out/in, Koldmedium 1, high pressure) → expansion valve (steps and %) → outdoor evaporator coil (Koldmedium 2, ambient, fan rpm, ice build-up) → back to the compressor.
+
+It also shows current, max frequency ratio (highlighted when it is 0 while the compressor runs, which is likely limiting) and confirmed temperature, plus a defrost badge. The lower part shows a 24 h trend of ambient, Koldmedium 2 and the ice build-up sensor, with defrost periods shaded. Labels follow the entity names in Home Assistant.
+
+Install it like the other JavaScript cards: copy it to `/config/www/thermia-itec/`, add the resource `/local/thermia-itec/thermia-koldmedium-card.js` as a JavaScript module, then add the card:
+
+```yaml
+type: custom:thermia-koldmedium-card
+# prefix: thermia_itec   # default; entity ids are built as {prefix}_thermia_…
+# hours: 24              # trend length
+# entities:
+#   ice: sensor.thermia_isbildning_omgivning_koldm_2
+```
+
+The ice build-up sensor is a Home Assistant template sensor. An example package is in [`packages/thermia_isbildning.example.yaml`](packages/thermia_isbildning.example.yaml). Put that file in a packages folder included from `configuration.yaml`, replace `thermia_itec` with your ESPHome device prefix, then reload template entities. Without the sensor the card shows "saknas" for ice build-up, and the rest still works.
+
+The `0820` mapping was checked against the pump display on 2026-12-28. See [registers.md](../docs/registers.md) for the outdoor unit page.
 
 ## The Skriv view
 
