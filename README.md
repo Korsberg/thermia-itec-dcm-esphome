@@ -4,9 +4,9 @@
 
 A local emulation of the Thermia online gateway (DCM) for the **Thermia iTec XT10** air/water heat pump, running on an **ESP32-S3** with an RS485 transceiver and **ESPHome**. Home Assistant reads the pump's runtime values and menu settings over the pump's own service bus, without a cloud service or vendor app. A small set of settings and calendar periods can also be written through guarded controls.
 
-> **V80b is in field use on the reference XT10.** This public repository contains documentation and Home Assistant examples. Firmware is maintained privately.
+> **V81b is running a field trial of at least one week on the reference XT10.** This public repository contains documentation and Home Assistant examples. Firmware is maintained privately.
 
-New here? Start with [How it works, in plain words](docs/how-it-works.md). See [the V80b field guide](docs/v80b.md) for the current readings and their limits.
+New here? Start with [How it works, in plain words](docs/how-it-works.md). See [the V80b field guide](docs/v80b.md) for the earlier diagnostics, and the [V81b field results](CHANGELOG.md#v81b-field-trial-29-december-2026) for the full defrost cycle.
 
 ## Features inherited from V80a
 
@@ -144,7 +144,7 @@ V80b can change a fixed set of heating and hot water settings, TOP-UP, dated and
 
 | Document | Contents |
 |---|---|
-| [docs/v80b.md](docs/v80b.md) | Current field build and diagnostic limits |
+| [docs/v80b.md](docs/v80b.md) | V80b diagnostics and limits |
 | [docs/v80a.md](docs/v80a.md) | What V80a contains: history, statistics, diagnostics, limits |
 | [docs/how-it-works.md](docs/how-it-works.md) | How it works, in plain words |
 | [docs/firmware.md](docs/firmware.md) | The firmware's building blocks and file layout |
@@ -163,7 +163,7 @@ V80b can change a fixed set of heating and hot water settings, TOP-UP, dated and
 
 ## Roadmap
 
-- Observe V80b in long-term operation and review the remaining candidate sensors.
+- Observe V81b in long-term operation and review the remaining candidate sensors.
 - Shorter, device-independent entity names.
 - Test on more installations.
 
