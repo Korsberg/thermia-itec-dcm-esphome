@@ -10,7 +10,7 @@
  *                  entities: { key: entity_id }
  * The ice sensor "ice" is a Home Assistant template sensor, see the example package.
  * Labels follow the entity names in Home Assistant (friendly_name), so renaming a sensor renames it here.
- * "Thermia LAB 0820 ord 6" (kompressortemperatur) is the raw word: unsigned, tenths of °C. It is converted here.
+ * Compressor temperature uses the scaled ESPHome sensor; raw unitless overrides are converted.
  * 0820 mapping verified against the pump display 2026-12-28.
  */
 function thermiaKoldmediumPrefix(config) {
@@ -26,7 +26,7 @@ function thermiaKoldmediumDefaults(config) {
     tryckror: "sensor." + p + "tryckror_temperatur_0820",
     koldm2: "sensor." + p + "koldmedium_2_0820",
     ambient: "sensor." + p + "utedel_omgivningstemperatur_0820",
-    comp_temp: "sensor." + p + "lab_0820_ord_6",
+    comp_temp: "sensor." + p + "compressor_temperature",
     set_temp: "sensor." + p + "info_utedel_bekraftad_temp_0820_ord7",
     hz: "sensor." + p + "compressor_frequency_oem",
     ratio: "sensor." + p + "meny_info_utedel_max_frek_ratio_0820_ord9",
@@ -38,6 +38,8 @@ function thermiaKoldmediumDefaults(config) {
     ice: "sensor.thermia_isbildning_omgivning_koldm_2",
     unit_on: "binary_sensor." + p + "utedel_i_drift_0820_b9",
     defrost: "binary_sensor." + p + "avfrostning_pagar_alla",
+    fourway: "binary_sensor." + p + "lab_fyrvagsventil_kandidat_082e_b1",
+    outdoor_age: "sensor." + p + "selected_sensor_data_age",
   };
 }
 
@@ -56,7 +58,7 @@ const CSS = [
 ".tile{fill:rgba(16,28,56,.5);stroke:#22376a;stroke-width:1}",
 ".hot{stroke:#ff8a3d}.warm{stroke:#f0c04a}.cold{stroke:#3df2ff}.liq{stroke:#b36bff}",
 ".pipe{fill:none;stroke-width:5;stroke-linecap:round;opacity:.18}",
-".flow{fill:none;stroke-width:5;stroke-linecap:round;stroke-dasharray:3 14;opacity:0;filter:url(#kmglow)}",
+".flow{fill:none;stroke-width:5;stroke-linecap:round;stroke-dasharray:3 14;opacity:0}",
 ".on .flow{opacity:1;animation:kmdash var(--spd,2s) linear infinite}",
 ".on .pipe{opacity:.4}",
 ".rev .flow{animation-direction:reverse}",
@@ -92,6 +94,7 @@ const SVG = '<svg viewBox="0 0 1000 800" xmlns="http://www.w3.org/2000/svg">' +
 '<rect width="1000" height="800" fill="url(#kmgrid)" opacity=".8"/>' +
 '<text id="title" x="30" y="34" class="lbl">THERMIA · KÖLDMEDIEKRETS</text>' +
 '<text id="sub" x="30" y="56" class="sub">–</text>' +
+'<g class="click" data-key="fourway"><text id="fourway_status" x="30" y="76" class="sub">Fyrvägsventil · kandidat: –</text></g>' +
 '<g id="badge"><rect id="badgebg" class="badge-pill" x="770" y="14" width="200" height="34" rx="17" fill="rgba(111,143,196,.15)" stroke="#6f8fc4" stroke-width="1.5"/>' +
 '<text id="badgetxt" x="870" y="36" text-anchor="middle" class="lbl" style="letter-spacing:.12em">–</text></g>' +
 '<g id="pipes">' +
@@ -100,7 +103,7 @@ const SVG = '<svg viewBox="0 0 1000 800" xmlns="http://www.w3.org/2000/svg">' +
 ' <path class="pipe warm" d="M760 258 V300"/><path class="flow warm" d="M760 258 V300"/>' +
 ' <path class="pipe liq" d="M640 365 H585"/><path class="flow liq" d="M640 365 H585"/>' +
 ' <path class="pipe cold" d="M415 365 H360"/><path class="flow cold" d="M415 365 H360"/>' +
-' <path class="pipe cold" d="M240 300 V210"/><path class="flow cold" d="M240 300 V210"/>' +
+' <path class="pipe cold" d="M140 300 V270 H25 V150 H50"/><path class="flow cold" d="M140 300 V270 H25 V150 H50"/>' +
 '</g>' +
 '<g id="g_comp" class="click" data-key="hz">' +
 ' <circle class="box" cx="110" cy="150" r="60"/>' +
@@ -207,15 +210,26 @@ class ThermiaKoldmediumCard extends HTMLElement {
     const c = this._cfg;
     if (c.title) this._set("title", c.title);
     const hz = this._n("hz");
+    const unitState = this._st("unit_on")?.state;
     const running = this._on("unit_on") || hz > 0;
+    const stopped = unitState === "off" && hz === 0;
     const defrost = this._on("defrost");
-    this.$("pipes").setAttribute("class", (running ? "on" : "") + (defrost ? " rev" : ""));
-    let sub = defrost ? "Avfrostning pågår · köldmediet går omvänt (illustrerat)" : running ? "Kompressorn går" : "Kompressorn står still";
+    const valveState = this._st("fourway")?.state;
+    const age = this._n("outdoor_age");
+    const valveKnown = Number.isFinite(age) && age >= 0 && age <= 30 &&
+      (valveState === "on" || valveState === "off");
+    const reversed = valveKnown && valveState === "on";
+    this.$("pipes").setAttribute("class", (running && valveKnown ? "on" : "") + (reversed ? " rev" : ""));
+    this._set("fourway_status", "Fyrvägsventil · kandidat: " +
+      (valveKnown ? (reversed ? "På · omvänd drift" : "Av") : "okänd"));
+    const sub = defrost ? "Avfrostning pågår · flödet är illustrerat" :
+      running ? "Kompressorn går · flödet är illustrerat" :
+      stopped ? "Kompressorn står still" : "Driftstatus okänd";
     this._set("sub", sub);
     const bg = this.$("badgebg");
     if (defrost) { this._set("badgetxt", "AVFROSTNING"); bg.setAttribute("stroke", "#3df2ff"); bg.setAttribute("fill", "rgba(61,242,255,.15)"); }
     else if (running) { this._set("badgetxt", "DRIFT"); bg.setAttribute("stroke", "#ff8a3d"); bg.setAttribute("fill", "rgba(255,138,61,.15)"); }
-    else { this._set("badgetxt", "VILA"); bg.setAttribute("stroke", "#6f8fc4"); bg.setAttribute("fill", "rgba(111,143,196,.15)"); }
+    else { this._set("badgetxt", stopped ? "VILA" : "OKÄNT"); bg.setAttribute("stroke", "#6f8fc4"); bg.setAttribute("fill", "rgba(111,143,196,.15)"); }
 
     for (const k of Object.keys(UNITS)) {
       this._set("v_" + k, this._fmt(k));
@@ -322,17 +336,23 @@ class ThermiaKoldmediumCard extends HTMLElement {
       if (d) s += '<path d="' + d + '" fill="none" stroke="' + ln.color + '" stroke-width="' + (ln.k === "ice" ? 2.4 : 1.6) + '"/>';
     }
     plot.innerHTML = s;
-    let lx = 48, lg = "";
-    const items = lines.map((ln) => ({ color: ln.color, name: this._st(ln.k) ? this._name(ln.k) : this._e[ln.k] + " (saknas)" }));
+    let lg = "";
+    const labels = { ambient: "Omgivning", koldm2: "Köldmedium 2", ice: "Temperaturskillnad" };
+    const positions = [48, 240, 460, 745];
+    const items = lines.map((ln) => ({
+      color: ln.color,
+      name: labels[ln.k] + (this._st(ln.k) ? "" : " (saknas)"),
+    }));
     items.push({ color: "#3df2ff", name: "Avfrostning", shade: true });
-    for (const it of items) {
+    items.forEach((it, index) => {
+      const lx = positions[index];
       lg += it.shade ? '<rect x="' + lx + '" y="567" width="18" height="10" fill="' + it.color + '" opacity=".25"/>' : '<line x1="' + lx + '" y1="572" x2="' + (lx + 18) + '" y2="572" stroke="' + it.color + '" stroke-width="3"/>';
       lg += '<text x="' + (lx + 24) + '" y="576" fill="#d7e6ff">' + esc(it.name) + '</text>';
-      lx += 30 + it.name.length * 6.0;
-    }
+    });
     this.$("legend").innerHTML = lg;
   }
 }
 if (!customElements.get("thermia-koldmedium-card")) customElements.define("thermia-koldmedium-card", ThermiaKoldmediumCard);
 window.customCards = window.customCards || [];
 window.customCards.push({ type: "thermia-koldmedium-card", name: "Thermia köldmediekrets", description: "Köldmediekretsen (0820) med isbildning och trend, endast läsning" });
+
