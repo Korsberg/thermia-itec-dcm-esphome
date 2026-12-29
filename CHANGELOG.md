@@ -1,5 +1,13 @@
 # Changelog
 
+## V81b field trial (29 December 2026)
+
+V81b is running on the reference XT10 for a field trial of at least one week. On 29 December 2026 the full cycle measured 3 min 20 s during space heating (93 s lead-in, 52 s reverse operation and 55 s recovery). The outdoor unit's defrost flag was active for 2 min 25 s.
+
+Replaying historical pump readings with the V81b cycle logic produced 39 accepted cycles from 40 starts. One had no valid pre-defrost expansion-valve reference. Of 25 starts below freezing, 24 were accepted. Both dedicated hot-water defrosts completed, including a 6 min 11 s cycle at −4.8 °C. These counts include the field example above.
+
+The four-way valve signal remains a candidate. One replay produced a zero-second recovery when the expansion valve briefly returned near its reference. Field follow-up also covers compressor stops during recovery, closely spaced cycles, bus stability and memory over the week.
+
 ## Home Assistant dashboard
 
 The official dashboard now uses TH2, with dedicated energy and LAB views. See the [installation-specific entity mappings](homeassistant/README.md#th2-dashboard-setup).
