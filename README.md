@@ -84,43 +84,7 @@ Make the connections solid (solder, screw terminals or locking connectors), espe
 
 ## Installation
 
-> Building the gateway requires access to the private firmware sources.
-
-**Requirements:** ESPHome (V80a was compiled with 2026.10.2; older versions are untested), Home Assistant with the ESPHome integration, and HACS for the dashboard cards.
-
-1. **Wire** the ESP32-S3 and the RS485 module as above.
-2. **Prepare the files.** Keep this layout: only the main file next to `secrets.yaml`, everything it includes in the `thermia/` subfolder.
-
-   ```
-   esphome/
-     thermia_itec_v80b.yaml     main file
-     secrets.yaml               your own, never commit it
-     thermia/                   included .h and .yaml files
-   ```
-
-   `secrets.yaml` needs three keys:
-
-   ```yaml
-   wifi_ssid: "your-network"
-   wifi_password: "your-password"
-   thermia_api_encryption_key: "a 32-byte base64 key"   # openssl rand -base64 32
-   ```
-
-   The same key protects the API and OTA updates. When upgrading a running device, keep its key. The all-zero key is rejected by ESPHome.
-3. **Compile and flash:** `esphome run thermia_itec_v80b.yaml` (USB the first time, then OTA). The time zone is set to `Europe/Stockholm`; change it if you live elsewhere. Do not erase flash or NVS when upgrading, or the stored alarm archive is lost.
-4. **Add the device** to Home Assistant through the ESPHome integration.
-5. **Restart the pump** once the log shows `ARMED` (the ESP needs at least 30 s of uptime and a quiet, healthy bus). The pump sends its gateway challenge only when it starts. The DCM symbol then appears on the pump's main screen.
-6. **Wait** for the 31 configuration pages (about 75 s). Runtime pages then arrive about every 21 s. The 24 h and 7 d statistics fill up over time.
-7. **Import the dashboard**, see [homeassistant/README.md](homeassistant/README.md). Optional animated views (Pulse V2, Orbit, 3D) need a manual JavaScript resource; the same README has the install steps.
-
-Compiled size of V80a (ESP32-S3, 25 December 2026):
-
-| Resource | Used | Share |
-|---|---|---|
-| RAM (static) | 169 252 B of 341 760 B | 49.5 % |
-| Flash (application partition) | 1 069 540 B of 8 126 464 B | 13.2 % |
-
-The PSRAM buffers are allocated at run time and are not part of these figures.
+Use the Home Assistant examples with a device already connected through ESPHome. Start with the [dashboard and resource setup](homeassistant/README.md). Firmware entry points and build instructions are maintained in the private firmware repository.
 
 ### Good to know
 

@@ -61,7 +61,13 @@ const CSS = [
 ".flow{fill:none;stroke-width:5;stroke-linecap:round;stroke-dasharray:3 14;opacity:0}",
 ".on .flow{opacity:1;animation:kmdash var(--spd,2s) linear infinite}",
 ".on .pipe{opacity:.4}",
-".rev .flow{animation-direction:reverse}",
+".rev .reversible{animation-direction:reverse}",
+".rev .indoor-gas{stroke:#3df2ff}.rev .outdoor-gas{stroke:#ff8a3d}",
+".valve-normal,.valve-reversed{display:none}",
+".normal .valve-normal,.rev .valve-reversed{display:inline}",
+".valve-body{fill:#101c38;stroke:#6f8fc4;stroke-width:1.5}",
+".rev .valve-body{stroke:#3df2ff}",
+"@media(prefers-reduced-motion:reduce){.on .flow{animation:none}}",
 "@keyframes kmdash{to{stroke-dashoffset:-34}}",
 ".badge-pill{transition:fill .4s,stroke .4s}",
 ".limit rect{stroke:#ff4d4d;fill:rgba(255,77,77,.18)}",
@@ -98,12 +104,26 @@ const SVG = '<svg viewBox="0 0 1000 800" xmlns="http://www.w3.org/2000/svg">' +
 '<g id="badge"><rect id="badgebg" class="badge-pill" x="770" y="14" width="200" height="34" rx="17" fill="rgba(111,143,196,.15)" stroke="#6f8fc4" stroke-width="1.5"/>' +
 '<text id="badgetxt" x="870" y="36" text-anchor="middle" class="lbl" style="letter-spacing:.12em">–</text></g>' +
 '<g id="pipes">' +
-' <path class="pipe hot" d="M170 150 H300"/><path class="flow hot" d="M170 150 H300"/>' +
-' <path class="pipe hot" d="M520 150 H640"/><path class="flow hot" d="M520 150 H640"/>' +
-' <path class="pipe warm" d="M760 258 V300"/><path class="flow warm" d="M760 258 V300"/>' +
-' <path class="pipe liq" d="M640 365 H585"/><path class="flow liq" d="M640 365 H585"/>' +
-' <path class="pipe cold" d="M415 365 H360"/><path class="flow cold" d="M415 365 H360"/>' +
-' <path class="pipe cold" d="M140 300 V270 H25 V150 H50"/><path class="flow cold" d="M140 300 V270 H25 V150 H50"/>' +
+'<path class="pipe hot" d="M169 141 H215"/><path class="flow hot" d="M169 141 H215"/>' +
+'<path class="pipe cold" d="M215 163 H190 V199 H146"/><path class="flow cold" d="M215 163 H190 V199 H146"/>' +
+'<path class="pipe hot indoor-gas" d="M265 141 H300 M520 141 H640"/><path class="flow hot indoor-gas reversible" d="M265 141 H300 M520 141 H640"/>' +
+'<path class="pipe cold outdoor-gas" d="M140 300 V258 H278 V163 H265"/><path class="flow cold outdoor-gas reversible" d="M140 300 V258 H278 V163 H265"/>' +
+'<path class="pipe warm" d="M760 254 V276 H608 V354 H585"/><path class="flow warm reversible" d="M760 254 V276 H608 V354 H585"/>' +
+'<path class="pipe cold" d="M415 354 H360"/><path class="flow cold reversible" d="M415 354 H360"/>' +
+'<g class="click" data-key="fourway">' +
+'<title>Fyrvägsventil · kandidatsignal</title>' +
+'<rect class="valve-body" x="215" y="130" width="50" height="44" rx="8"/>' +
+'<text x="240" y="116" text-anchor="middle" class="lbl">4-VÄGSVENTIL</text>' +
+'<text id="fourway_position" x="240" y="194" text-anchor="middle" class="unit">–</text>' +
+'<g class="valve-normal">' +
+'<path class="pipe hot" d="M215 141 H265"/><path class="flow hot" d="M215 141 H265"/>' +
+'<path class="pipe cold" d="M265 163 H215"/><path class="flow cold" d="M265 163 H215"/>' +
+'</g>' +
+'<g class="valve-reversed">' +
+'<path class="pipe hot" d="M215 141 L265 163"/><path class="flow hot" d="M215 141 L265 163"/>' +
+'<path class="pipe cold" d="M265 141 L215 163"/><path class="flow cold" d="M265 141 L215 163"/>' +
+'</g>' +
+'</g>' +
 '</g>' +
 '<g id="g_comp" class="click" data-key="hz">' +
 ' <circle class="box" cx="110" cy="150" r="60"/>' +
@@ -219,7 +239,8 @@ class ThermiaKoldmediumCard extends HTMLElement {
     const valveKnown = Number.isFinite(age) && age >= 0 && age <= 30 &&
       (valveState === "on" || valveState === "off");
     const reversed = valveKnown && valveState === "on";
-    this.$("pipes").setAttribute("class", (running && valveKnown ? "on" : "") + (reversed ? " rev" : ""));
+    this.$("pipes").setAttribute("class", (running && valveKnown ? "on " : "") + (valveKnown ? (reversed ? "rev" : "normal") : ""));
+    this._set("fourway_position", valveKnown ? (reversed ? "Omvänd drift" : "Normalläge") : "Läge okänt");
     this._set("fourway_status", "Fyrvägsventil · kandidat: " +
       (valveKnown ? (reversed ? "På · omvänd drift" : "Av") : "okänd"));
     const sub = defrost ? "Avfrostning pågår · flödet är illustrerat" :

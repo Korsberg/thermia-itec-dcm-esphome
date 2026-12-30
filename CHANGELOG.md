@@ -8,6 +8,13 @@ Replaying historical pump readings with the V81b cycle logic produced 39 accepte
 
 The four-way valve signal remains a candidate. One replay produced a zero-second recovery when the expansion valve briefly returned near its reference. Field follow-up also covers compressor stops during recovery, closely spaced cycles, bus stability and memory over the week.
 
+### Field follow-up (30 December 2026)
+
+- A second space-heating defrost on 30 December took 388 s (85 s lead-in, 239 s reverse operation, 64 s recovery). The four-way valve signal is still a candidate for physical valve position.
+- A hot water charge on 29 December lasted 28 min 55 s. Tank-top temperature rose from 46 to 55 °C and the recorded direct transition to space heating was confirmed by the valve signal and the compressor continuing at 36 Hz.
+- The 04A6 review found 158 distinct complete frames across 53 logs. Nine recent scheduled temperature-reduction transitions matched the 06E1 flag and 04A6 followed within two seconds. Sixty logged recoveries took 9–35 s to reach two fresh 0820 reads (median 25 s). The schedule context is needed because 04A6 also occurs at startup.
+- The week-long observation, live defrost during hot water and independent confirmation of the reversing valve position are still pending.
+
 ## Home Assistant dashboard
 
 The official dashboard now uses TH2, with dedicated energy and LAB views. See the [installation-specific entity mappings](homeassistant/README.md#th2-dashboard-setup).
