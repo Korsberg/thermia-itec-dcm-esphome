@@ -51,6 +51,8 @@ Entity names in the firmware are mostly Swedish, following the pump's Swedish me
 
 ### Wiring
 
+**RS485 termination on the reference installation.** The short Thermia DCM connection was tested with the RS485 module’s onboard 120 Ω terminator removed. The first 24 logged resync samples were identical before and after the change. Termination for other installations depends on their bus wiring. [Test notes](docs/troubleshooting.md#resync-header-byte00-next02-pending28)
+
 | ESP32-S3 | RS485 module |
 |---|---|
 | GPIO17 (TX) | DI |
