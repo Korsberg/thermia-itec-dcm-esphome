@@ -9,7 +9,8 @@ class ThermiaCurveHistory extends HTMLElement {
   }
   getCardSize() { return 7; }
   async load() {
-    const p = 'pannrummet_thermia_itec_xt10_s3_thermia_';
+    const prefix = this.config.prefix || 'thermia_itec';
+    const p = prefix + '_thermia_';
     const ids = [
       'sensor.'+p+'utetemperatur_pump_07d0',
       'sensor.'+p+'borvarde_framledning_kandidat_0848',
@@ -19,15 +20,16 @@ class ThermiaCurveHistory extends HTMLElement {
       'binary_sensor.'+p+'varmvatten_topp_up_aktiv_0864_b2',
       'binary_sensor.'+p+'avfrostning_byggnad_0864_b4',
       'binary_sensor.'+p+'avfrostning_varmvatten_0864_b5',
-      'binary_sensor.pannrummet_thermia_itec_thermia_avfrostning_pagar_alla',
+      'binary_sensor.'+p+'avfrostning_pagar_alla',
       'sensor.'+p+'framledning_07d0',
       'binary_sensor.'+p+'varme_aktiv_byggnad_0864_b0',
-      'binary_sensor.pannrummet_thermia_itec_thermia_ren_varmedrift'
+      'binary_sensor.'+p+'ren_varmedrift'
     ];
     try {
-      const start = Date.now() - 7*86400000;
+      const end = Date.now();
+      const start = end - 7*86400000;
       const url = 'history/period/'+encodeURIComponent(new Date(start).toISOString())+
-        '?filter_entity_id='+encodeURIComponent(ids.join(','))+'&minimal_response';
+        '?filter_entity_id='+encodeURIComponent(ids.join(','))+'&end_time='+encodeURIComponent(new Date(end).toISOString())+'&minimal_response';
       const numeric=[...ids.slice(0,4),ids[9]];
       const [history, statistics] = await Promise.all([
         this._hass.callApi('GET',url),
@@ -43,7 +45,7 @@ class ThermiaCurveHistory extends HTMLElement {
         if(rows.length) samples[id]=rows.map(x=>({t:typeof x.start==='number'?x.start:Date.parse(x.start),v:x.mean})).filter(x=>Number.isFinite(x.t)).sort((a,b)=>a.t-b.t);
       }
       const indexes = ids.map(()=>0), bins = new Map();
-      for (let t=start;t<Date.now();t+=600000) {
+      for (let t=start;t<end;t+=600000) {
         const values=ids.map((id,i)=>{
           const rows=samples[id];
           while(indexes[i]+1<rows.length && rows[indexes[i]+1].t<=t) indexes[i]++;

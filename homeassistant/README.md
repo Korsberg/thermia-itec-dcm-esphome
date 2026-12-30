@@ -105,6 +105,8 @@ entities:
 
 compressor (Hz) → hot gas (Tryckrör, compressor temperature) → condenser (Condenser out/in, Koldmedium 1, high pressure) → expansion valve (steps and %) → outdoor evaporator coil (Koldmedium 2, ambient, fan rpm, ice build-up) → back to the compressor.
 
+The schematic shows the four-way valve connections in normal and reverse operation when the V81b candidate signal is fresh.
+
 It also shows current, max frequency ratio (highlighted when it is 0 while the compressor runs, which is likely limiting) and confirmed temperature, plus a defrost badge. The lower part shows a 24 h trend of ambient, Koldmedium 2 and the ice build-up sensor, with defrost periods shaded. Labels follow the entity names in Home Assistant.
 
 Install it like the other JavaScript cards: copy it to `/config/www/thermia-itec/`, add the resource `/local/thermia-itec/thermia-koldmedium-card.js` as a JavaScript module, then add the card:
@@ -124,3 +126,5 @@ The `0820` mapping was checked against the pump display on 2026-12-28. See [regi
 ## The Skriv view
 
 This view writes to the heat pump. Write permission is off after every ESP restart, but anyone who can open the view can switch it on. Restrict access to the dashboard, or remove the view. See [../docs/write-function.md](../docs/write-function.md).
+
+The optional heating curve history card reads seven days of data. Set `prefix` in its Lovelace card configuration to the ESPHome entity prefix when it differs from `thermia_itec`.
