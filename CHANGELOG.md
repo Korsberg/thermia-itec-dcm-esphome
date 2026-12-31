@@ -21,6 +21,10 @@ The four-way valve signal remains a candidate. One replay produced a zero-second
 - On release, the valve (`07D0` word 13 bit 0) switches immediately, the demand bit about 15 s later, and the compressor about 30 s later.
 - A block during a charge stops the compressor in about 20 s and the pump goes to after-run. The valve and the demand bit stay set until the block is released, then clear, and the run is logged as finished.
 
+### TOP-UP and electric heater verification (2026-12-31, firmware V81b)
+
+- Verified room sensor `B3B2` (one-shot TOP-UP request), `B3C6` (bit 0 = alarm, bit 1 = TOP-UP active), `0864` word 1 bit 2 (TOP-UP) and electric heater steps 1 and 2 (`07DD` bit 7, `07DE` bit 4) during a complete TOP-UP; see [registers.md](docs/registers.md).
+
 ## Home Assistant dashboard
 
 The official dashboard now uses TH2, with dedicated energy and LAB views. See the [installation-specific entity mappings](homeassistant/README.md#th2-dashboard-setup).

@@ -39,7 +39,8 @@ Observation window for "seen": 23 to 28 November 2026 (about five days of histor
 | Defrost, earliest signal | `0864` word 0 (value 3) | seen in the defrosts, 0 to 22 s before bit 4 of word 1 (timing varies); bits not decoded |
 | `0864` word 2 bit 3, `07E4` word 16 change | `0864` word 2, `07E4` word 16 | seen at the start of two of four defrosts; `07E4` word 16 changed in the first |
 | System EQ / OPTIMUM / ZONER | `0546` words 0 to 2 | EQ and OPTIMUM on, ZONER off; the word mapping is a guess and not verified (see registers.md) |
-| Immersion heater 1 / 2 / 3 | `07DD` bit 7, `07DE` bits 4 and 3 | taken from a forum report. `07DD` bit 7 was on 23:25:05 to 23:30:56 on 8 December together with a power step of about 2.9 to 6.0 kW in an independent total power history: strong evidence for the electric heater, but the step and its power are not proven; `07DE` bits not seen |
+| Immersion heater 1 / 2 | `07DD` bit 7, `07DE` bit 4 | verified 2026-12-31: at the end of a TOP-UP, step 1 (`07DD` bit 7) was ON 20:13:10–20:14:19, then step 2 (`07DE` bit 4) was ON 20:14:19–20:16:05, with no overlap |
+| Immersion heater 3 | `07DE` bit 3 | taken from a forum report; not seen |
 
 ### Never seen set
 

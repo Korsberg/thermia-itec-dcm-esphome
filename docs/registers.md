@@ -23,12 +23,12 @@ The ten runtime pages are sent in a ring, a full cycle about every 21 s. See [pr
 | 2 | Return temperature (returledning) | verified |
 | 3 | Hot water, top | verified |
 | 4 | Hot water, middle (value 48 seen) | candidate |
-| 9 | Tank (the TANK row on DRIFTDATA). Checked against the display on 3 December 2026: display `TANK 22 (26)`, word 9 = 22. It follows the return temperature during heating and lags during hot water charging, so it behaves like a buffer (system) tank, but the display only calls it TANK. The Total EQ indoor unit has a built-in 60 litre volume vessel, which is the likely source (not proven) | verified |
+| 9 | Tank (the TANK row on DRIFTDATA). Checked against the display on 3 December 2026: display `TANK 22 (26)`, word 9 = 22. It follows the return temperature during heating and lags during hot water charging, so it behaves like a buffer (system) tank, but the display only calls it TANK. The Total EQ indoor unit has a built-in 60 litre volume vessel, which is the likely source (not proven). On 2026-12-31 it followed the condenser water (about 15 K behind) during hot water, TOP-UP and defrost, so it does not represent the buffer then; the Home Assistant cards hold the last valid value, labelled "senaste" | verified |
 | 10 | Outdoor temperature (whole °C, signed, -100 = unknown). This is the value the pump shows on its display and sends to the wall room sensor: on 5 December at 19:20 `07D0` word 10 was 5, the room sensor showed 5, and the outdoor unit's own `0820` word 5 was 4.1 (`07E4` word 0 = 4). It follows `0820` word 5 late and about 0.7 to 1 °C higher that evening (it stayed 5 for more than 20 minutes after word 5 had fallen below 4.0), so it looks filtered; the filtering is not proven | verified (display and room sensor) |
 | 11 | Unknown (divided by 10) | unknown |
 | 16 | Condenser circulation pump flow in % (class A pump), **candidate**. Rest levels 5, 10 and 30; 64 about 10 to 60 s before the compressor starts; about 47 to 55 in heating (about 48 at 20 Hz); 63 up to 100 during hot water charging, rising through the charge; 80 in a defrost; at a stop 64, then 5, 10 or 30. It matches the OPTIMUM menu limits (MIN FLÖDE VÄRME 47, MIN FLÖDE VV 63, STARTFLÖDE CIRK. 64). In six observations, display F was off at 10 and on at 30 or above; the threshold is unknown | candidate; physical pump: **lower** (charge) pump, hand check 10 Dec |
 | 17 | Extra circulation pump in %, **candidate** (the Total EQ has a class A pump and an extra one): 50 in heating and at rest (TOMGÅNGSFLÖDE 50), 10 during hot water charging, 5 in a defrost (briefly, near its end; seen at the defrosts of 4 and 6 December) and briefly at a hot water start | candidate; physical pump: **upper** (radiator) pump, hand checks 6 and 10 Dec, see [hardware.md](hardware.md) |
-| 13, 14 | Immersion heater status (`07DD` mask 0x80, `07DE` masks 0x10 and 0x08), from a forum report. `07DD` bit 7 was on from 23:25:05 to 23:30:56 on 8 December; an independent total power history showed about 2.9 kW at 23:24:45, 6.0 kW at 23:24:52 and 2.4 kW at 23:30:38. That strongly suggests the electric heater, but total power also holds other loads, so the physical step and its power are not established. `07DE` bits 4 and 3 have not been seen on | candidate (`07DD` bit 7 seen with a power step) |
+| 13, 14 | Immersion heater status: `07DD` bit 7 (mask 0x80) = step 1; `07DE` bit 4 (mask 0x10) = step 2; `07DE` bit 3 (mask 0x08) = step 3, from a forum report. On 2026-12-31, after the compressor stopped at the end of a TOP-UP, step 1 was ON 20:13:10–20:14:19 and step 2 was ON 20:14:19–20:16:05, with no overlap. Both were confirmed as electric heater steps. `07DE` bit 3 has not been seen on | verified 2026-12-31 (`07DD` bit 7, `07DE` bit 4); candidate (`07DE` bit 3) |
 
 **The "F" on the display.** The manual describes F as flow. In six observations it was off at 10 and on at 30 or above, with the compressor running or stopped: 10:49 compressor running, word 16 about 48, F lit; 12:07 stopped, 10, not lit; 12:39 running (hot water), 64, lit; 18:17 stopped, 10, not lit; about 19:00 stopped, 30, lit; 21:02 stopped, 30, lit (5 December). So it does not follow the compressor, and `0820` word 15 bit 0 (always set) and `0864` word 3 (constant) are excluded. The threshold between 10 and 30 is not known. This is the best reading so far, not proven; the sensor stays a candidate.
 
@@ -37,6 +37,13 @@ The ten runtime pages are sent in a ring, a full cycle about every 21 s. See [pr
 | Word | Meaning | Status |
 |---|---|---|
 | 0 | Room temperature (/10) | verified |
+
+### Room sensor `0x0A`: `B3B2` and `B3C6`
+
+| Register | Meaning | Status |
+|---|---|---|
+| `B3B2` | TOP-UP request from the room sensor: a one-shot pulse. On 2026-12-31 a TOP-UP was started from the room sensor; the value went 0 → 1 at 19:36:29 and back to 0 at 19:36:37 (about 8 s) | verified (2026-12-31) |
+| `B3C6` | Room sensor status bits: bit 0 = alarm (AL), bit 1 = TOP-UP active. 0 = neither active, 1 = alarm (verified earlier), 2 = TOP-UP active (2026-12-31, from 19:36:33 to 20:16:03). Value 3, which would mean both, has not been observed | verified (2026-12-31) |
 
 ### `0820`: outdoor unit (INFO UTEDEL)
 
@@ -93,7 +100,7 @@ Word 1 (status bits):
 |---|---|---|
 | 0 | Heating active (building) | verified (live) |
 | 1 | Hot water active | verified (live) |
-| 2 | TOP-UP (hot water top-up). Set together with bit 1 (word 1 = `0006`, word 2 = `0001`) from 18:14:36 to 18:42:06 on 3 December 2026 after a TOP-UP pulse; the tank went from 48 to 62 °C. A normal charge on 27 November did not set it | verified (one TOP-UP) |
+| 2 | TOP-UP (hot water top-up). Set together with bit 1 (word 1 = `0006`, word 2 = `0001`) from 18:14:36 to 18:42:06 on 3 December 2026 after a TOP-UP pulse; the tank went from 48 to 62 °C. A normal charge on 27 November did not set it. Verified again on 2026-12-31: TOP-UP started from the room sensor, and word 1 went `0001` → `0006` at 19:36:42 (bit 1 = hot-water demand), returning to `0001` after the run | verified (2026-12-31) |
 | 3 | Pool heating | never seen set |
 | 4 | **Defrost during heating** (the profile calls it defrost using building heat) | verified (four defrosts) |
 | 5 | **Defrost during hot water charging** (the profile calls it defrost using hot water heat; the heat was taken from the heating side, see [defrost.md](defrost.md)) | verified (one defrost, 28 November) |
