@@ -26,6 +26,10 @@ function thermiaPulseDefaults(config) {
     outdoor_unit: `sensor.${p}utedel_omgivningstemperatur_0820`,
     supply: `sensor.${p}framledning_07d0`,
     return: `sensor.${p}returledning_07d0`,
+    dhw_block: `binary_sensor.${p}kalender_f1_varmvatten_blockerat_aktiv_05bb`,
+    dhw_start: `sensor.${p}meny_varmvatten_start_041d`,
+    dhw_stop: `sensor.${p}meny_varmvatten_stopp_0424`,
+    dhw_topstop: `sensor.${p}meny_varmvatten_toppv_stopp_0421`,
     dhw_phase: `sensor.${p}varmvatten_beredningsfas_indikering`,
     dhw_mode: `sensor.${p}varmvatten_lage_042f`,
     flow_switch: `binary_sensor.${p}lab_flodesvakt_kandidat_082e_b3`,
@@ -120,6 +124,8 @@ text{font-family:'Segoe UI',Roboto,Helvetica,Arial,sans-serif;fill:#d7e6ff}
 .wave{animation:wave 3s ease-in-out infinite alternate}
 @keyframes wave{to{transform:translateX(-14px)}}
 .glowtxt{filter:url(#glow)}
+#dhwoutline.waiting{stroke:#6bd0ff;stroke-dasharray:5 4}
+#dhwbarbg.waiting{fill:rgba(107,208,255,.14);stroke:rgba(107,208,255,.65);stroke-dasharray:4 3}
 `;
 const impeller = (cls) => `<g class="${cls}"><path d="M0-26C10-26 12-14 6-6L0 0Z"/><path d="M0 26C-10 26 -12 14 -6 6L0 0Z"/><path d="M-26 0C-26-10 -14-12 -6-6L0 0Z"/><path d="M26 0C26 10 14 12 6 6L0 0Z"/></g>`;
 const SVG = `
@@ -157,9 +163,10 @@ const SVG = `
 </g>
 <!-- Warm water -->
 <g><rect class="box" x="30" y="355" width="430" height="145" rx="18"/><text x="48" y="380" class="lbl">VARMVATTEN</text>
- <g transform="translate(-700 132)"><rect x="758" y="258" width="62" height="80" rx="12" fill="rgba(7,11,20,.8)" stroke="#2a4380" stroke-width="2"/><g clip-path="url(#tankclip)"><rect x="758" y="258" width="62" height="80" fill="#14295e"/><rect id="tankhot" x="758" y="258" width="62" height="0" fill="url(#tankg)" opacity=".92"/><path class="wave" id="wave" d="M742 262q8-5 16 0t16 0 16 0 16 0 16 0 16 0 16 0v8H742z" fill="rgba(255,255,255,.22)"/></g></g>
+ <g transform="translate(-700 132)"><rect id="dhwoutline" x="758" y="258" width="62" height="80" rx="12" fill="rgba(7,11,20,.8)" stroke="#2a4380" stroke-width="2"/><g clip-path="url(#tankclip)"><rect x="758" y="258" width="62" height="80" fill="#14295e"/><rect id="tankhot" x="758" y="258" width="62" height="0" fill="url(#tankg)" opacity=".92"/><path class="wave" id="wave" d="M742 262q8-5 16 0t16 0 16 0 16 0 16 0 16 0 16 0v8H742z" fill="rgba(255,255,255,.22)"/></g></g>
  <text id="t_dhw" x="89" y="436" text-anchor="middle" style="font:700 16px system-ui;fill:#fff;paint-order:stroke;stroke:#050a19;stroke-width:3px">–</text>
  <text id="t_dstate" x="145" y="402" style="font:700 11px system-ui;letter-spacing:.14em;fill:#6f8fc4">VILA</text><text id="t_dmode" x="145" y="418" class="unit">–</text><text id="t_dmid" x="145" y="434" class="unit">–</text><text id="t_dtank" x="145" y="450" class="unit">–</text><text id="t_dvalve" x="145" y="466" class="unit">–</text>
+  <text id="t_dlvl" x="58" y="488" class="unit" style="fill:#d7e6ff">–</text><rect id="dhwbarbg" x="310" y="481" width="132" height="7" rx="3.5" fill="#1b2a4d"/><rect id="dhwbar" x="310" y="481" width="0" height="7" rx="3.5" fill="#6bd0ff"/>
 </g>
 <!-- Värme -->
 <g><rect class="box" x="500" y="355" width="470" height="145" rx="18"/><text x="518" y="380" class="lbl">VÄRME</text><text id="t_rum" x="952" y="380" class="unit" text-anchor="end">–</text><text id="t_supply_target" x="518" y="398" class="unit">–</text>
@@ -220,6 +227,20 @@ class ThermiaPulseV2Card extends HTMLElement {
   }
   _on(k) { const id = this._id(k); if (!id || !this._hass) return false; const s = this._hass.states[id]; return !!s && s.state === "on"; }
   _set(id, txt) { const el = this.$(id); if (el && el.textContent !== txt) el.textContent = txt; }
+  _dhwPhaseLabel(value) {
+    const raw = String(value ?? "").trim();
+    const normalized = raw.normalize("NFC").toLowerCase().split("(indikering)").join(" ").split(" ").filter(Boolean).join(" ").trim();
+    const labels = [["vilar", "VILA"], ["ventil växlar", "VENTIL→VV"], ["ventil mot vv", "VENTIL PÅ VV"], ["förbereder", "FÖRBEREDER"], ["laddar", "LADDAR"], ["eftergång", "EFTERGÅNG"], ["okänt / gamla eller saknade värden", "DATA SAKNAS"], ["avfrostning", "AVFROSTNING"], ["avslutar", "AVSLUTAR"], ["varmvatten aktivt", "VV AKTIVT"], ["övergång", "ÖVERGÅNG"], ["väntar på kompressorstatus", "VÄNTAR"], ["direkt övergång till husvärme", "VV→VÄRME"]];
+    const match = labels.find(([prefix]) => normalized.startsWith(prefix));
+    if (match) return match[1];
+    return raw || "–";
+  }
+  _dhwStoppedText(value) {
+    const label = this._dhwPhaseLabel(value);
+    if (label === "VENTIL→VV" || label === "FÖRBEREDER") return "Varmvatten · startar kompressorn";
+    if (label === "EFTERGÅNG") return "Varmvatten · eftergång";
+    return "Varmvatten · väntar";
+  }
   _update() {
     const $ = this.$, cfg = this._cfg;
     const hz = this._n("hz"), pw = this._n("power");
@@ -282,18 +303,30 @@ class ThermiaPulseV2Card extends HTMLElement {
     this._set("t_hstate", mode === "heat" ? "v\u00e4rmer" : mode === "defrost" ? "avfrostar" : (fresh && pb>0 && pb<=100) ? "" : "vilar"); $("t_hstate").style.fill = mode === "heat" ? "#ff8a3d" : mode === "defrost" ? "#8fdcff" : "#6f8fc4";
     // varmvatten
     const top = this._n("dhw_top"), mid = this._n("dhw_mid"), tank = this._n("tank");
-    const lvl = Number.isFinite(top) ? Math.max(0.05, Math.min(1, (top - 25) / 40)) : 0; const h = 80 * lvl;
+    const dhwW = this._n("dhw_w"), dhwRef = Number.isFinite(dhwW) ? dhwW : top;
+    const sStart = this._n("dhw_start"), sStop = this._n("dhw_stop"), sTop = this._n("dhw_topstop");
+    const lo = Number(cfg.dhw_min) || (Number.isFinite(sStart) ? sStart : 45);
+    const hi = Number(cfg.dhw_max) || (cfg.full_at === "topup" && Number.isFinite(sTop) ? sTop : (Number.isFinite(sStop) ? sStop : 58));
+    const dhwKnown = Number.isFinite(dhwRef) && hi > lo;
+    const lvl = dhwKnown ? Math.min(1, Math.max(0, (dhwRef - lo) / (hi - lo))) : 0; const h = 80 * lvl;
+    const dhwWaiting = dhwKnown && dhwRef < lo;
+    $("dhwoutline").classList.toggle("waiting", dhwWaiting);
+    $("dhwbarbg").classList.toggle("waiting", dhwWaiting);
+    $("wave").setAttribute("visibility", h > 0 ? "visible" : "hidden");
+    $("dhwbar").setAttribute("width", 132 * lvl);
+    const vvTemp = Number.isFinite(dhwRef) ? String(Math.round(dhwRef)) : "–";
+    this._set("t_dlvl", this._state("dhw_block") === "on" ? "VV-blockering aktiv" + (Number.isFinite(dhwRef) ? " · " + vvTemp + "°" : "") : vvTemp + "° · start vid " + Math.round(lo) + "° · stopp " + Math.round(hi) + "°");
     const th = $("tankhot"); th.setAttribute("y", 258 + 4 + 80 - h); th.setAttribute("height", h);
     $("wave").setAttribute("transform", `translate(0 ${80 - h})`);
-    this._set("t_dhw", fmt(top, 0, "°"));
+    this._set("t_dhw", fmt(dhwRef, 0, "°"));
     const dhwMode = this._state("dhw_mode");
-    this._set("t_dmode", ["KOMFORT", "EKO", "ECO", "BORTA", "AWAY", "COMFORT"].includes(dhwMode) ? dhwMode : "Läge –");
-    this._set("t_dmid", "Viktad " + fmt(this._n("dhw_w"), 0, "°") + " · mitt " + fmt(mid, 0, "°"));
+    this._set("t_dmode", ["KOMFORT", "EKO", "ECO", "BORTA", "AWAY", "COMFORT"].includes(dhwMode) ? dhwMode : dhwMode && !["n/a", "unknown", "unavailable"].includes(dhwMode) ? dhwMode : "Läge –");
+    this._set("t_dmid", "topp " + fmt(top, 0, "°") + " · mitt " + fmt(mid, 0, "°"));
     this._set("t_dtank", (mode === "dhw" || mode === "topup") ? "Spiral fram/retur " + fmt(this._n("supply"), 0, "°") + " / " + fmt(this._n("return"), 0, "°") : "Spiral fram/retur – / –");
     this._set("t_buffer", fmt(tank, 0, " °C"));
     this._set("t_dvalve", "Ventil: " + (valveKnown ? (valveDhw ? "VV" : "värme") : "–"));
     const phase = this._state("dhw_phase") || "";
-    const ds = mode === "topup" ? "TOP-UP" : mode === "defrost" ? "AVFROSTNING" : phase.startsWith("Eftergång") ? "EFTERGÅNG" : phase.startsWith("Laddar") && hz > 0 ? "LADDAR" : phase.startsWith("Förbereder") ? "FÖRBEREDER" : phase === "Vilar" ? "VILA" : "FAS OKÄND"; this._set("t_dstate", ds); $("t_dstate").style.fill = mode === "topup" ? "#ff5d5d" : mode === "dhw" ? "#ffc21a" : "#6f8fc4";
+    const ds = mode === "topup" ? "TOP-UP" : mode === "defrost" ? "AVFROSTNING" : this._dhwPhaseLabel(phase); this._set("t_dstate", ds); $("t_dstate").style.fill = mode === "topup" ? "#ff5d5d" : mode === "dhw" ? "#ffc21a" : "#6f8fc4";
     // nyckeltal
     const flow = this._state("flow_switch");
     this._set("s_flow", flow === "on" ? "På" : flow === "off" ? "Av" : "–"); this._set("s_hp", fmt(this._n("hp"), 1, " bar")); this._set("s_exv", fmt(this._n("exv"), 0, " %"));
@@ -307,8 +340,8 @@ class ThermiaPulseV2Card extends HTMLElement {
     const dot = (id, on) => $(id).setAttribute("class", "dot" + (on ? " on" : ""));
     dot("c_comp", hz > 0); dot("c_heat", this._on("heat_on") || mode === "heat"); dot("c_dhw", this._on("dhw_on") || mode === "dhw" || mode === "topup"); dot("c_topup", this._on("topup_on") || mode === "topup"); dot("c_defr", this._on("defrost_all") || mode === "defrost");
     const bits = [this._on("heater1"), this._on("heater2"), this._on("heater3")].filter(Boolean).length;
-    this._set("sub", mode === "idle" ? (hz===0 && primary ? "Kompressor vilar · cirkulation indikerad" : hz===0 ? "Kompressor vilar" : "Driftstatus oklar") : mode === "defrost" ? "Avfrostning pågår" : mode === "dhw" ? (ds === "LADDAR" ? "Laddar varmvatten" : ds === "EFTERGÅNG" ? "Varmvatten · eftergång" : "Varmvatten · fas okänd") : mode === "topup" ? "Top-up (extra hög temperatur)" : "Värmer huset") ;
-    if (bits) this._set("sub", $("sub").textContent + " · tillsats steg " + bits + " (kandidat)");
+    this._set("sub", this._on("dhw_valve") && hz === 0 && mode !== "defrost" && mode !== "topup" ? this._dhwStoppedText(phase) : mode === "idle" ? (hz===0 && primary ? "Kompressor vilar · cirkulation indikerad" : hz===0 ? "Kompressor vilar" : "Driftstatus oklar") : mode === "defrost" ? "Avfrostning pågår" : mode === "dhw" ? (ds === "LADDAR" ? "Laddar varmvatten" : ds === "EFTERGÅNG" ? "Varmvatten · eftergång" : ds === "FÖRBEREDER" ? "Varmvatten · förbereder" : "Varmvatten · " + ds) : mode === "topup" ? "Top-up (extra hög temperatur)" : "Värmer huset") ;
+    if (bits) this._set("sub", $("sub").textContent + " · tillsats steg " + bits + "");
   }
 }
 if (!customElements.get("thermia-pulse-v2-card")) customElements.define("thermia-pulse-v2-card", ThermiaPulseV2Card);

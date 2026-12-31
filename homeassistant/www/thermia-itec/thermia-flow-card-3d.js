@@ -1,5 +1,5 @@
 /*
- * thermia-flow-card-3d.js  v2.1.2
+ * thermia-flow-card-3d.js  v2.2.3
  * 3D version of thermia-flow-card (v1.5 logic). Read-only: reads sensors, writes nothing.
  *
  * Install:  copy to  /config/www/thermia-itec/thermia-flow-card-3d.js
@@ -32,7 +32,7 @@
  * Tap a unit, a label or a footer value to open the HA more-info pop-up for that sensor.
  * Drag to rotate, double-tap to glide back to the overview. Hover (mouse) shows the sensor.
  */
-const VERSION = "2.2.1";
+const VERSION = "2.2.3";
 function thermiaEntityPrefix(config) {
   const raw = String((config && config.prefix) || "thermia_itec").trim().replace(/_+$/g, "");
   return (raw || "thermia_itec") + "_thermia_";
@@ -66,6 +66,7 @@ function thermiaFlowDefaults(config) {
     energy: "",
     heat_on: `binary_sensor.${p}varme_aktiv_byggnad_0864_b0`,
     dhw_on: `binary_sensor.${p}varmvatten_aktiv_0864_b1`,
+    dhw_block: `binary_sensor.${p}kalender_f1_varmvatten_blockerat_aktiv_05bb`,
     dhw_phase: `sensor.${p}varmvatten_beredningsfas_indikering`,
     bus: `binary_sensor.${p}bus_ok`,
     data_age: `sensor.${p}gateway_last_frame_age`,
@@ -138,6 +139,7 @@ canvas{position:absolute;inset:0;width:100%!important;height:100%!important;disp
 .ra{text-align:right}
 .r{margin-left:calc(var(--s)*10px);letter-spacing:0;text-transform:none}
 .held{opacity:.55}
+#t_lvl.waiting{border:1px dashed rgba(107,208,255,.6);border-radius:8px;padding:1px 6px;background:rgba(107,208,255,.10);color:#a8dcff}
 .sub{font-size:calc(var(--s)*12.5px);color:#d7e6ff;opacity:.85;margin-top:4px}
 .modes{display:flex;flex-wrap:wrap;gap:calc(var(--s)*6px) calc(var(--s)*14px);margin-top:calc(var(--s)*10px);font-size:calc(var(--s)*11px);color:#6f8fc4}
 .modes span{display:inline-flex;align-items:center;gap:calc(var(--s)*5px)}
@@ -423,6 +425,20 @@ class ThermiaFlowCard3D extends HTMLElement {
   }
   _f(v, d = 1, u = "") { return v === null ? "–" : v.toFixed(d) + u; }
 
+  _dhwPhaseLabel(value) {
+    const raw = String(value ?? "").trim();
+    const normalized = raw.normalize("NFC").toLowerCase().split("(indikering)").join(" ").split(" ").filter(Boolean).join(" ").trim();
+    const labels = [["vilar", "VILA"], ["ventil växlar", "VENTIL→VV"], ["ventil mot vv", "VENTIL PÅ VV"], ["förbereder", "FÖRBEREDER"], ["laddar", "LADDAR"], ["eftergång", "EFTERGÅNG"], ["okänt / gamla eller saknade värden", "DATA SAKNAS"], ["avfrostning", "AVFROSTNING"], ["avslutar", "AVSLUTAR"], ["varmvatten aktivt", "VV AKTIVT"], ["övergång", "ÖVERGÅNG"], ["väntar på kompressorstatus", "VÄNTAR"], ["direkt övergång till husvärme", "VV→VÄRME"]];
+    const match = labels.find(([prefix]) => normalized.startsWith(prefix));
+    if (match) return match[1];
+    return raw || "–";
+  }
+  _dhwStoppedText(value) {
+    const label = this._dhwPhaseLabel(value);
+    if (label === "VENTIL→VV" || label === "FÖRBEREDER") return "Varmvatten · startar kompressorn";
+    if (label === "EFTERGÅNG") return "Varmvatten · eftergång";
+    return "Varmvatten · väntar";
+  }
   _update() {
     const $ = this.$;
     if (!$) return;
@@ -433,7 +449,7 @@ class ThermiaFlowCard3D extends HTMLElement {
     const dhw = this._num("dhw_top"), tank = this._num("tank");
     const defrost = !!this._cfg.test_defrost || this._on("defrost_b") || this._on("defrost_dhw") || this._on("defrost_all");
     const phase = this._state("dhw_phase") || "";
-    const dhwPhase = this._on("topup_on") ? "TOP-UP" : defrost ? "AVFROSTNING" : phase.startsWith("Eftergång") ? "EFTERGÅNG" : phase.startsWith("Laddar") && hz > 0 ? "LADDAR" : phase.startsWith("Förbereder") ? "FÖRBEREDER" : phase === "Vilar" ? "VILA" : "FAS OKÄND";
+    const dhwPhase = this._on("topup_on") ? "TOP-UP" : defrost ? "AVFROSTNING" : this._dhwPhaseLabel(phase);
     const defrostAll = this._on("defrost_all");
     const defrostBld = !!this._cfg.test_defrost || this._on("defrost_b") || (defrostAll && !this._on("defrost_dhw"));
     const running = hz > 0;
@@ -518,12 +534,12 @@ class ThermiaFlowCard3D extends HTMLElement {
     t("t_day", this._f(this._num("energy") ?? this._num("day_kwh"), 1, " kWh"));
     t("t_buffer", "Bufferttank " + this._f(tank, 0, " °C"));
     const dhwMode = this._state("dhw_mode");
-    t("t_dmode", ["KOMFORT", "EKO", "ECO", "BORTA", "AWAY", "COMFORT"].includes(dhwMode) ? dhwMode : "Läge –");
+    t("t_dmode", ["KOMFORT", "EKO", "ECO", "BORTA", "AWAY", "COMFORT"].includes(dhwMode) ? dhwMode : dhwMode && !["n/a", "unknown", "unavailable"].includes(dhwMode) ? dhwMode : "Läge –");
     const valve = this._state("dhw_valve");
     t("t_dvalve", "Ventil: " + (valve === "on" ? "VV" : valve === "off" ? "värme" : "–"));
     {
-      const sub = defrost ? "Avfrostning pågår" : dhwPhase === "TOP-UP" ? "Top-up (extra hög temperatur)" : dhwPhase === "LADDAR" ? "Laddar varmvatten" : dhwPhase === "EFTERGÅNG" ? "Varmvatten · eftergång" : dhwPhase === "FÖRBEREDER" ? "Varmvatten · förbereder" : heatOn ? "Värmer huset" : running ? "Kompressorn går" : "Pumpen vilar";
-      t("t_sub", sub + (this._on("dhw_valve") ? " · ventil till VV" : "") + (steps.length ? " · tillsats steg " + steps.length + " (kandidat)" : ""));
+      const sub = defrost ? "Avfrostning pågår" : this._on("dhw_valve") && this._num("hz") === 0 && !topup ? this._dhwStoppedText(phase) : dhwPhase === "TOP-UP" ? "Top-up (extra hög temperatur)" : dhwPhase === "LADDAR" ? "Laddar varmvatten" : dhwPhase === "EFTERGÅNG" ? "Varmvatten · eftergång" : dhwPhase === "FÖRBEREDER" ? "Varmvatten · förbereder" : heatOn ? "Värmer huset" : running ? "Kompressorn går" : "Pumpen vilar";
+      t("t_sub", sub + (this._on("dhw_valve") ? " · ventil till VV" : "") + (steps.length ? " · tillsats steg " + steps.length + "" : ""));
       const dot = (id, on) => $(id).classList.toggle("on", !!on);
       dot("m_comp", running); dot("m_heat", heatOn); dot("m_dhw", running && hot); dot("m_top", topup); dot("m_def", defrost);
     }
@@ -546,7 +562,7 @@ class ThermiaFlowCard3D extends HTMLElement {
     const src = this._cfg.level_sensor || "weighted";
     const dhwW = this._num("dhw_w");
     let ref = null;
-    if (src === "weighted") ref = dhwW !== null ? dhwW : (dhw !== null && mid !== null ? (dhw + mid) / 2 : (dhw !== null ? dhw : mid));
+    if (src === "weighted") ref = dhwW !== null ? dhwW : dhw;
     else if (src === "top") ref = dhw;
     else if (src === "avg") ref = dhw !== null && mid !== null ? (dhw + mid) / 2 : (dhw !== null ? dhw : mid);
     else if (src === "mid") ref = mid !== null ? mid : dhw;
@@ -555,12 +571,16 @@ class ThermiaFlowCard3D extends HTMLElement {
     if (ref !== null && hi > lo) lvl = Math.min(1, Math.max(0, (ref - lo) / (hi - lo)));
     t("t_dhw", this._f(dhwW !== null ? dhwW : dhw, 0, " °C"));
     $("t_dhw").title = dhwW !== null ? "Viktad varmvattentemperatur" : dhw !== null ? "Toppgivare" : "Temperatur saknas";
-    t("t_lvl", lvl === null ? "–" : Math.round(lvl * 100) + " % uppskattad laddning");
+    const dhwWaiting = lvl !== null && ref < lo;
+    const vvMain = dhwW !== null ? dhwW : dhw;
+    const vvTemp = vvMain === null ? "–" : String(Math.round(vvMain));
+    t("t_lvl", this._state("dhw_block") === "on" ? "VV-blockering aktiv" + (vvMain === null ? "" : " · " + vvTemp + "°") : vvTemp + "° · start vid " + Math.round(lo) + "° · stopp " + Math.round(hi) + "°");
+    $("t_lvl").classList.toggle("waiting", dhwWaiting);
     t("t_hilo", "start " + Math.round(lo) + "° · full " + Math.round(hi) + "°");
     t("t_vtop", "topp " + this._f(dhw, 0, " °C"));
     t("t_vmid", "mitt " + this._f(mid, 0, " °C"));
     {
-      const s = [dhwPhase, dhwPhase === "AVFROSTNING" ? "#bfe9ff" : dhwPhase === "TOP-UP" ? "#ff7a45" : ["LADDAR", "EFTERGÅNG", "FÖRBEREDER"].includes(dhwPhase) ? "#6bd0ff" : "#6f8fc4"];
+      const s = [dhwPhase, dhwPhase === "AVFROSTNING" ? "#bfe9ff" : dhwPhase === "TOP-UP" ? "#ff7a45" : ["LADDAR", "EFTERGÅNG", "FÖRBEREDER", "VENTIL→VV"].includes(dhwPhase) ? "#6bd0ff" : "#6f8fc4"];
       t("t_state", s[0]); $("t_state").style.color = s[1];
     }
 

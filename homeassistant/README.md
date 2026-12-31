@@ -1,10 +1,11 @@
 # Home Assistant
 
-The published dashboard is the V80a baseline. For additional entities available with the V80b firmware, see [V80b](../docs/v80b.md).
+The official TH2 dashboard is available in [Swedish](thermia-dashboard-v80a.yaml) and [English](thermia-dashboard-v80a-en.yaml). Both files use the V80a layout. For additional entities available with the V80b firmware, see [V80b](../docs/v80b.md).
 
 | File | What it is |
 |---|---|
-| `thermia-dashboard-v80a.yaml` | Official Swedish TH2 dashboard (nine views). |
+| [thermia-dashboard-v80a.yaml](thermia-dashboard-v80a.yaml) | Official Swedish TH2 dashboard (nine views). |
+| [thermia-dashboard-v80a-en.yaml](thermia-dashboard-v80a-en.yaml) | Official English TH2 dashboard (nine views). |
 | `graphs-view.yaml` | Optional single view with degree-minute, compressor and defrost graphs. |
 | `esp32-status-view.yaml` | Optional single view with memory, chip, network and gateway status. |
 | [optional/pulse-v2-view.yaml](optional/pulse-v2-view.yaml) | Optional animated Pulse V2 panel view. |
@@ -50,13 +51,13 @@ If you assigned the device to an area before adding it, or renamed it, your ids 
 2. **Settings → Dashboards → Add dashboard → New dashboard from scratch.**
 3. Open it, choose **Edit → ⋮ → Raw configuration editor**, and paste your edited file. For the two single views, paste the content as a new item under `views:`.
 
-The [English TH2 dashboard](thermia-dashboard-v80a-en.yaml) is also available. Firmware status values and select options remain in their original language. Both dashboards use the same entity setup below.
+Firmware status values and select options retain their original language in both versions.
 
-## Optional animated views
+## Optional Thermia cards
 
 Pulse V2, Orbit, 3D and the refrigerant circuit card are optional. They are **not** part of the official dashboard, because each one needs a JavaScript file copied to Home Assistant and registered as a Lovelace resource. Fresh HACS-only installs of `thermia-dashboard-v80a.yaml` therefore never show "Custom element doesn't exist" for these cards.
 
-The JavaScript cards live in [`www/thermia-itec/`](www/thermia-itec/). Each card builds default entity ids from `prefix` (default `thermia_itec`) as `{prefix}_thermia_…`. You can still override individual ids with `entities:`.
+The JavaScript cards live in [`www/thermia-itec/`](www/thermia-itec/). Each animated card builds default entity ids from `prefix` (default `thermia_itec`) as `{prefix}_thermia_…`. You can still override individual ids with `entities:`.
 
 External power and energy meters are optional. Leave them unset and the cards show `–` for those values.
 
@@ -67,7 +68,8 @@ Copy the `.js` file(s) you want from `homeassistant/www/thermia-itec/` to `/conf
 - `thermia-pulse-v2.js`
 - `thermia-orbit.js`
 - `thermia-flow-card-3d.js`
-- `thermia-koldmedium-card.js`
+- `thermia-koldmedium-card.js` (Ice)
+- `thermia-curve-history.js` (heating curve history)
 
 Create the `thermia-itec` folder under `/config/www/` if it does not exist yet.
 
@@ -99,6 +101,8 @@ entities:
   energy: sensor.your_daily_energy
 ```
 
+Pulse V2, Orbit and 3D show the hot water block when the calendar block signal is active. The tank level is a temperature-based estimate. The phase indicator distinguishes preparation, charging and pump overrun when those states are available.
+
 ### Köldmediekort (refrigerant circuit card)
 
 `thermia-koldmedium-card.js` is an optional read-only card. It draws the refrigerant circuit from page `0820`:
@@ -107,7 +111,7 @@ compressor (Hz) → hot gas (Tryckrör, compressor temperature) → condenser (C
 
 The schematic shows the four-way valve connections in normal and reverse operation when the V81b candidate signal is fresh.
 
-It also shows current, max frequency ratio (highlighted when it is 0 while the compressor runs, which is likely limiting) and confirmed temperature, plus a defrost badge. The lower part shows a 24 h trend of ambient, Koldmedium 2 and the ice build-up sensor, with defrost periods shaded. Labels follow the entity names in Home Assistant.
+It also shows current, max frequency ratio (highlighted when it is 0 while the compressor runs, which is likely limiting) and confirmed temperature, plus a defrost badge. The lower part shows a 24 h trend of ambient, Koldmedium 2 and the ice build-up sensor, with defrost periods shaded in purple and marked by triangles. Labels follow the entity names in Home Assistant.
 
 Install it like the other JavaScript cards: copy it to `/config/www/thermia-itec/`, add the resource `/local/thermia-itec/thermia-koldmedium-card.js` as a JavaScript module, then add the card:
 
@@ -123,8 +127,16 @@ The ice build-up sensor is a Home Assistant template sensor. An example package 
 
 The `0820` mapping was checked against the pump display on 2026-12-28. See [registers.md](../docs/registers.md) for the outdoor unit page.
 
+### Heating curve history
+
+Register `thermia-curve-history.js` as described above, then add a manual card to display seven days of heating curve history. Use your device prefix.
+
+```yaml
+type: custom:thermia-curve-history
+prefix: thermia_itec
+```
+
 ## The Skriv view
 
 This view writes to the heat pump. Write permission is off after every ESP restart, but anyone who can open the view can switch it on. Restrict access to the dashboard, or remove the view. See [../docs/write-function.md](../docs/write-function.md).
 
-The optional heating curve history card reads seven days of data. Set `prefix` in its Lovelace card configuration to the ESPHome entity prefix when it differs from `thermia_itec`.

@@ -67,6 +67,10 @@ const CSS = [
 ".normal .valve-normal,.rev .valve-reversed{display:inline}",
 ".valve-body{fill:#101c38;stroke:#6f8fc4;stroke-width:1.5}",
 ".rev .valve-body{stroke:#3df2ff}",
+".valve-channel{fill:none;stroke-width:2.1;stroke-linecap:round}",
+".valve-bridge{fill:none;stroke:#101c38;stroke-width:7}",
+".valve-port{fill:#101c38;stroke:#afc5e9;stroke-width:1.2}",
+".valve-port-label{font-size:9px;font-weight:700;fill:#d7e6ff}",
 "@media(prefers-reduced-motion:reduce){.on .flow{animation:none}}",
 "@keyframes kmdash{to{stroke-dashoffset:-34}}",
 ".badge-pill{transition:fill .4s,stroke .4s}",
@@ -92,6 +96,26 @@ function tile(y, k, extra) {
     '<text id="n_' + k + '" class="name" x="654" y="' + (y + 22) + '">–</text><text id="v_' + k + '" class="val" x="654" y="' + (y + 48) + '">–</text>' + (extra || "") + "</g>";
 }
 
+// Local schematic labels: P pressure, S suction, A indoor coil, B outdoor coil.
+function valveConnections(reversed) {
+  const discharge = reversed ? "M0 11 L50 33" : "M0 11 H50";
+  const suction = reversed ? "M50 11 L0 33" : "M50 33 H0";
+  const channel = (path, color) =>
+    '<path class="valve-channel ' + color + '" d="' + path + '"/>';
+  return channel(discharge, "hot") +
+    (reversed ? '<path class="valve-bridge" d="' + suction + '"/>' : "") +
+    channel(suction, "cold");
+}
+
+const VALVE_PORTS =
+  '<circle class="valve-port" cx="0" cy="11" r="2.7"/>' +
+  '<circle class="valve-port" cx="0" cy="33" r="2.7"/>' +
+  '<circle class="valve-port" cx="50" cy="11" r="2.7"/>' +
+  '<circle class="valve-port" cx="50" cy="33" r="2.7"/>' +
+  '<g class="valve-port-label" text-anchor="middle">' +
+  '<text x="7" y="8">P</text><text x="43" y="8">A</text>' +
+  '<text x="7" y="42">S</text><text x="43" y="42">B</text></g>';
+
 const SVG = '<svg viewBox="0 0 1000 800" xmlns="http://www.w3.org/2000/svg">' +
 '<defs>' +
 ' <filter id="kmglow" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="2" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>' +
@@ -111,20 +135,15 @@ const SVG = '<svg viewBox="0 0 1000 800" xmlns="http://www.w3.org/2000/svg">' +
 '<path class="pipe warm" d="M760 254 V276 H608 V354 H585"/><path class="flow warm reversible" d="M760 254 V276 H608 V354 H585"/>' +
 '<path class="pipe cold" d="M415 354 H360"/><path class="flow cold reversible" d="M415 354 H360"/>' +
 '<g class="click" data-key="fourway">' +
-'<title>Fyrvägsventil · kandidatsignal</title>' +
-'<rect class="valve-body" x="215" y="130" width="50" height="44" rx="8"/>' +
-'<text x="240" y="116" text-anchor="middle" class="lbl">4-VÄGSVENTIL</text>' +
-'<text id="fourway_position" x="240" y="194" text-anchor="middle" class="unit">–</text>' +
-'<g class="valve-normal">' +
-'<path class="pipe hot" d="M215 141 H265"/><path class="flow hot" d="M215 141 H265"/>' +
-'<path class="pipe cold" d="M265 163 H215"/><path class="flow cold" d="M265 163 H215"/>' +
-'</g>' +
-'<g class="valve-reversed">' +
-'<path class="pipe hot" d="M215 141 L265 163"/><path class="flow hot" d="M215 141 L265 163"/>' +
-'<path class="pipe cold" d="M265 141 L215 163"/><path class="flow cold" d="M265 141 L215 163"/>' +
-'</g>' +
-'</g>' +
-'</g>' +
+'<title>P: hetgas · S: sugledning · A: innedel · B: utedel. Normalläge: P–A, B–S. Omvänd drift: P–B, A–S.</title>' +
+ '<text x="240" y="116" text-anchor="middle" class="lbl">4-VÄGSVENTIL</text>' +
+ '<text id="fourway_position" x="240" y="194" text-anchor="middle" class="unit">–</text>' +
+ '<g transform="translate(215 130)">' +
+ '<rect class="valve-body" width="50" height="44" rx="6"/>' +
+ '<g class="valve-normal">' + valveConnections(false) + '</g>' +
+ '<g class="valve-reversed">' + valveConnections(true) + '</g>' +
+ VALVE_PORTS + '</g>' +
+ '</g></g>' +
 '<g id="g_comp" class="click" data-key="hz">' +
 ' <circle class="box" cx="110" cy="150" r="60"/>' +
 ' <text x="110" y="126" text-anchor="middle" class="lbl">KOMPRESSOR</text>' +
@@ -313,12 +332,18 @@ class ThermiaKoldmediumCard extends HTMLElement {
     const yT = (v) => Y1 - (v - tMin) / (tMax - tMin) * (Y1 - Y0);
     const yI = (v) => Y1 - (v - iMin) / (iMax - iMin) * (Y1 - Y0);
     let s = "";
+    const defrostColor = "#c69aff";
+    let defrostMarkers = "";
     const dfr = get("defrost");
     for (let i = 0; i < dfr.length; i++) {
       if (dfr[i].v !== "on") continue;
       const t0 = dfr[i].t, t1 = i + 1 < dfr.length ? dfr[i + 1].t : end;
-      if (t1 < start) continue;
-      s += '<rect x="' + x(t0).toFixed(1) + '" y="' + Y0 + '" width="' + Math.max(1, x(t1) - x(t0)).toFixed(1) + '" height="' + (Y1 - Y0) + '" fill="#3df2ff" opacity=".13"/>';
+      if (t1 <= start || t0 >= end) continue;
+      const left = x(t0), right = x(t1), middle = (left + right) / 2;
+      const clock = (time) => new Date(time).toLocaleTimeString("sv-SE", { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+      const timing = "Avfrostningsflagga · " + clock(t0) + (i + 1 < dfr.length ? "–" + clock(t1) : " · pågår");
+      s += '<rect x="' + left.toFixed(1) + '" y="' + Y0 + '" width="' + (right - left).toFixed(1) + '" height="' + (Y1 - Y0) + '" fill="' + defrostColor + '" opacity=".38"/>';
+      defrostMarkers += '<path d="M' + (middle - 4).toFixed(1) + ' ' + (Y0 - 8) + 'h8l-4 8z" fill="' + defrostColor + '"><title>' + esc(timing) + '</title></path>';
     }
     for (let i = 0; i <= 4; i++) {
       const v = tMin + (tMax - tMin) * i / 4, y = yT(v);
@@ -356,7 +381,7 @@ class ThermiaKoldmediumCard extends HTMLElement {
       if (pen && prev !== null) d += "L" + x(end).toFixed(1) + " " + y(prev).toFixed(1);
       if (d) s += '<path d="' + d + '" fill="none" stroke="' + ln.color + '" stroke-width="' + (ln.k === "ice" ? 2.4 : 1.6) + '"/>';
     }
-    plot.innerHTML = s;
+    plot.innerHTML = s + defrostMarkers;
     let lg = "";
     const labels = { ambient: "Omgivning", koldm2: "Köldmedium 2", ice: "Temperaturskillnad" };
     const positions = [48, 240, 460, 745];
@@ -364,10 +389,10 @@ class ThermiaKoldmediumCard extends HTMLElement {
       color: ln.color,
       name: labels[ln.k] + (this._st(ln.k) ? "" : " (saknas)"),
     }));
-    items.push({ color: "#3df2ff", name: "Avfrostning", shade: true });
+    items.push({ color: defrostColor, name: "Avfrostning", shade: true });
     items.forEach((it, index) => {
       const lx = positions[index];
-      lg += it.shade ? '<rect x="' + lx + '" y="567" width="18" height="10" fill="' + it.color + '" opacity=".25"/>' : '<line x1="' + lx + '" y1="572" x2="' + (lx + 18) + '" y2="572" stroke="' + it.color + '" stroke-width="3"/>';
+      lg += it.shade ? '<rect x="' + lx + '" y="567" width="18" height="10" fill="' + it.color + '" opacity=".65"/>' : '<line x1="' + lx + '" y1="572" x2="' + (lx + 18) + '" y2="572" stroke="' + it.color + '" stroke-width="3"/>';
       lg += '<text x="' + (lx + 24) + '" y="576" fill="#d7e6ff">' + esc(it.name) + '</text>';
     });
     this.$("legend").innerHTML = lg;
@@ -376,4 +401,3 @@ class ThermiaKoldmediumCard extends HTMLElement {
 if (!customElements.get("thermia-koldmedium-card")) customElements.define("thermia-koldmedium-card", ThermiaKoldmediumCard);
 window.customCards = window.customCards || [];
 window.customCards.push({ type: "thermia-koldmedium-card", name: "Thermia köldmediekrets", description: "Köldmediekretsen (0820) med isbildning och trend, endast läsning" });
-
