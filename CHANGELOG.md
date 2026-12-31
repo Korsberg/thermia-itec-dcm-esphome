@@ -15,10 +15,11 @@ The four-way valve signal remains a candidate. One replay produced a zero-second
 - The 04A6 review found 158 distinct complete frames across 53 logs. Nine recent scheduled temperature-reduction transitions matched the 06E1 flag and 04A6 followed within two seconds. Sixty logged recoveries took 9–35 s to reach two fresh 0820 reads (median 25 s). The schedule context is needed because 04A6 also occurs at startup.
 - The week-long observation, live defrost during hot water and independent confirmation of the reversing valve position are still pending.
 
-### Hot-water calendar block (31 December 2026)
+### Hot-water calendar block test (31 December 2026, firmware V81b)
 
-- [x] **Block before charging.** On the reference XT10, the weighted temperature was 41 °C when the F1 block cleared at 17:27:48. The valve switched to hot water and charging was observed 30 s later.
-- [x] **Block during charging.** With the compressor at 26 Hz, `05BB` went active at 17:34:03. The compressor stopped 24 s later and the valve stayed on hot water during after-run. The block cleared at 17:37:03, the valve returned at 17:37:27 and charging resumed at 17:39:48. All timestamps are logger time.
+- A block before a charge prevents the charge. No hot water demand is visible on the bus: `0864` word 1 bit 1 stays 0, even with weighted hot water 4 °C below start.
+- On release, the valve (`07D0` word 13 bit 0) switches immediately, the demand bit about 15 s later, and the compressor about 30 s later.
+- A block during a charge stops the compressor in about 20 s and the pump goes to after-run. The valve and the demand bit stay set until the block is released, then clear, and the run is logged as finished.
 
 ## Home Assistant dashboard
 

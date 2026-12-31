@@ -91,7 +91,7 @@ The `OBSERVE_V22` line in the event log (every 30 s) carries the same memory val
 |---|---|---|
 | Avfrostning pågår (alla) | Any defrost: `0864` word 1 bit 4 or 5, or `0820` word 15 bit 2 | verified |
 | Ren värmedrift | Heating active, no hot water, no defrost, held 2 minutes: the pump water then goes to the radiators | verified |
-| Element framledning / retur | `07D0` words 0 and 2 (whole °C). From V42 they follow `Elementvatten giltigt` (no hot water, TOP-UP or defrost, valid after 2 minutes, also at rest) and otherwise keep the last value. Up to V41i they froze at rest | verified for heating and for a TOP-UP (held 28 minutes, released 2 minutes after the flag cleared); the hold during a defrost is not yet seen, see the [changelog](../CHANGELOG.md) |
+| Element framledning / retur | `07D0` words 0 and 2 (whole °C). From V42 they follow `Elementvatten giltigt` (no hot water, TOP-UP or defrost, valid after 2 minutes, also at rest) and otherwise keep the last value. Up to V41i they froze at rest. During a hot water charge they follow the condenser loop (rose from 25 to 47 °C on 31 December 2026), which is why the last heating value is held then | verified for heating and for a TOP-UP (held 28 minutes, released 2 minutes after the flag cleared); the hold during a defrost is not yet seen, see the [changelog](../CHANGELOG.md) |
 | Kompressorstarter idag | Rising edges of `0820` word 15 bit 9 since midnight | derived |
 | Pumpen startade senast | Time of the last pump start seen on the bus | derived |
 | Skapa rapport + Rapport 1 to 3 | Button and text sensors with a compact diagnostic report | diagnostics |

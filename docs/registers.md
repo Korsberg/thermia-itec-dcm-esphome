@@ -55,6 +55,7 @@ The ten runtime pages are sent in a ring, a full cycle about every 21 s. See [pr
 | 10 | Current (/10, A) | verified |
 | 11 | Fan speed (rpm) | verified |
 | 13 | Expansion valve steps (2000 = 100 %); percent = steps / 20 | verified (standby 2000 steps = 100 %; running 189 steps = 9 %) |
+| 14 bit 2 | Fan running. On 31 December 2026 the word went from `0x0018` to `0x001C` during a fan-only run at 490 rpm, and back when the fan stopped. `07E4` word 16 went 0 to 4 to 0 at the same time | candidate |
 | 15 | Contains `082F`; **bit 2 = defrost** (verified in five defrosts, see [defrost.md](defrost.md)). **Bit 9 (`0x0200`) = outdoor unit running** (compressor) | bit 2 verified; bit 9 verified (27 Nov, see below) |
 | 16 | High pressure (/10, bar) | verified (standby 7.1 bar; running 17.4 bar) |
 
@@ -70,6 +71,7 @@ The ten runtime pages are sent in a ring, a full cycle about every 21 s. See [pr
 |---|---|---|
 | 8 | Unknown. 128 (`0x0080`) in the states observed, **0** during hot water charging (every charge seen on 5 December; it dropped shortly before the compressor frequency rose and returned when the charge ended) and during the defrosts of 4 and 6 December (seen twice). A third value, **64** (`0x0040`), appears now and then: 17 readings on 6 December around 15:24 to 15:30 while the nearest `0864` status had the heating bit set, 34 samples in the night of 8 to 9 December and 14 in the night of 9 to 10 December (against thousands of 128). Its meaning is unknown; readings are repeated samples, not events | candidate |
 | 10, high byte | seconds counter (seen during the defrost) | candidate |
+| 17 | Value `0x0200` is set during an active hot water (VV) run. Observed 31 December 2026: set at charge start, cleared during after-run, set again at the next charge | candidate |
 
 ### `0848`: heat demand and clock
 
@@ -78,7 +80,7 @@ The ten runtime pages are sent in a ring, a full cycle about every 21 s. See [pr
 | 0 | Heat demand in degree-minutes (sign inverted) | verified |
 | 1, 2 | Setpoint in brackets after TANK on DRIFTDATA (for example "TANK 26 (29)", and "TANK 22 (26)" on 3 December 2026); both words had the same value both times, so the two cannot be told apart yet | likely (two readings) |
 | 3, 4 | Always equal (41 and 42 in 3636 samples, 27 to 28 November). Probably a desired temperature; not confirmed | candidate |
-| 9 | Weighted hot water temperature, always between hot water middle and top (`07D0` words 4 and 3). It is `floor(w x lower + (1 - w) x top)` with word 3 as top and word 4 as lower. On this pump in KOMFORT with INFL. STARTGIV. (`0422`) at 65 % it matched `floor(0.35 x word 3 + 0.65 x word 4)` in 26 417 of 26 516 samples from 3 to 10 December (99.6 %; normal rounding fits only about 83 %). The samples repeat and the pages are read at different times, so this is not independent. The formula and the setting behind it come from a reader with an iTec Eco 8 (weight in ECO mode: INFL. ECO-MODE, `0423`), see issue #34. Where the weight is set on this model in other modes is not tested | candidate (strong support) |
+| 9 | Weighted hot water temperature, always between hot water middle and top (`07D0` words 4 and 3). It is `floor(w x lower + (1 - w) x top)` with word 3 as top and word 4 as lower. On this pump in KOMFORT with INFL. STARTGIV. (`0422`) at 65 % it matched `floor(0.35 x word 3 + 0.65 x word 4)` in 26 417 of 26 516 samples from 3 to 10 December (99.6 %; normal rounding fits only about 83 %). The samples repeat and the pages are read at different times, so this is not independent. The formula and the setting behind it come from a reader with an iTec Eco 8 (weight in ECO mode: INFL. ECO-MODE, `0423`), see issue #34. Where the weight is set on this model in other modes is not tested. The pump display tank icon follows this weighted value (observed: 44 °C about half, 43 °C about one third, 41 °C empty, with start 45 / stop 54). The full point is not yet known | candidate (strong support) |
 | 16 to 22 | Pump clock | verified |
 
 ### `0864`: status bits
