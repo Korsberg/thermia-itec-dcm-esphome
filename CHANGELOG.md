@@ -13,7 +13,13 @@ The four-way valve signal remains a candidate. One replay produced a zero-second
 - A second space-heating defrost on 30 December took 388 s (85 s lead-in, 239 s reverse operation, 64 s recovery). The four-way valve signal is still a candidate for physical valve position.
 - A hot water charge on 29 December lasted 28 min 55 s. Tank-top temperature rose from 46 to 55 °C and the recorded direct transition to space heating was confirmed by the valve signal and the compressor continuing at 36 Hz.
 - The 04A6 review found 158 distinct complete frames across 53 logs. Nine recent scheduled temperature-reduction transitions matched the 06E1 flag and 04A6 followed within two seconds. Sixty logged recoveries took 9–35 s to reach two fresh 0820 reads (median 25 s). The schedule context is needed because 04A6 also occurs at startup.
-- The week-long observation, live defrost during hot water and independent confirmation of the reversing valve position are still pending.
+- The week-long observation and independent confirmation of the reversing valve position remain open.
+
+### Defrost during hot water (31 December 2026)
+
+- [x] Verified on the reference XT10 running V81b during a room-sensor TOP-UP. At 19:39:37 CET, `0864` word 1 changed from `0006` to `0026` (hot water, TOP-UP and hot-water defrost). It returned to `0006` at 19:44:40.
+- V81b accepted the **366 s** cycle at 19:45:39. Lead-in took 63 s, reverse operation 239 s and recovery 64 s. The outdoor flag lasted 302 s. The older combined-flag method recorded 310 s in the event history.
+
 
 ### Hot-water calendar block test (31 December 2026, firmware V81b)
 

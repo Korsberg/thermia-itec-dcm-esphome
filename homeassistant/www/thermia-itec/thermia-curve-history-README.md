@@ -4,12 +4,13 @@ This read-only Home Assistant custom card compares heating setpoint, supply and 
 
 ## Installation
 
-1. Copy `thermia-curve-history.js` to `/config/www/thermia/thermia-curve-history.js`.
-2. In Home Assistant, add `/local/thermia/thermia-curve-history.js?v=1` as a dashboard resource of type JavaScript module.
+1. Copy `thermia-curve-history.js` to `/config/www/thermia-itec/thermia-curve-history.js`.
+2. In Home Assistant, add `/local/thermia-itec/thermia-curve-history.js?v=1` as a dashboard resource of type JavaScript module.
 3. Add a manual dashboard card:
 
 ```yaml
 type: custom:thermia-curve-history
+prefix: thermia_itec
 ```
 
-The current card uses the author's Home Assistant entity IDs directly. Before use, edit the `ids` array in the file to match the entities on your installation, including the two binary sensors with a different prefix. The card requires Home Assistant history and recorder statistics for its source entities. Reload the dashboard after adding or changing the resource; increment its `?v=` number if your browser has cached an older version.
+Set `prefix` to the ESPHome device prefix in Home Assistant. The default is `thermia_itec`. Check all source IDs in Developer Tools if the device has been renamed. The card requires Home Assistant history and recorder statistics for its source entities. Reload the dashboard after adding or changing the resource; increment its `?v=` number if your browser has cached an older version.

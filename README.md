@@ -8,6 +8,8 @@ A local emulation of the Thermia online gateway (DCM) for the **Thermia iTec XT1
 
 New here? Start with [How it works, in plain words](docs/how-it-works.md). See [the V80b field guide](docs/v80b.md) for the earlier diagnostics, and the [V81b field results](CHANGELOG.md#v81b-field-trial-29-december-2026) for the full defrost cycle.
 
+The official TH2 dashboard is available in [Swedish](homeassistant/thermia-dashboard-v80a.yaml) and [English](homeassistant/thermia-dashboard-v80a-en.yaml). See the [card installation guide](homeassistant/README.md) for Pulse V2, Orbit, 3D, Ice and heating curve history. [V81b field verification](CHANGELOG.md#defrost-during-hot-water-31-december-2026) includes a complete defrost during TOP-UP.
+
 ## Features inherited from V80a
 
 | Feature | What you get |

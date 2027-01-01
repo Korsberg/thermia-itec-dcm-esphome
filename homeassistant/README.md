@@ -55,7 +55,7 @@ Firmware status values and select options retain their original language in both
 
 ## Optional Thermia cards
 
-Pulse V2, Orbit, 3D and the refrigerant circuit card are optional. They are **not** part of the official dashboard, because each one needs a JavaScript file copied to Home Assistant and registered as a Lovelace resource. Fresh HACS-only installs of `thermia-dashboard-v80a.yaml` therefore never show "Custom element doesn't exist" for these cards.
+The base TH2 views use HACS cards. Register the optional modules below for Pulse V2, Orbit, 3D, Ice or [heating curve history](www/thermia-itec/thermia-curve-history-README.md).
 
 The JavaScript cards live in [`www/thermia-itec/`](www/thermia-itec/). Each animated card builds default entity ids from `prefix` (default `thermia_itec`) as `{prefix}_thermia_…`. You can still override individual ids with `entities:`.
 

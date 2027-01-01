@@ -1,15 +1,17 @@
 # Firmware building blocks
 
-The firmware (ESPHome, ESP32-S3 + MAX485, ESP-IDF framework) runs V80b on the reference installation. The source is maintained privately.
+The firmware (ESPHome, ESP32-S3 + MAX485, ESP-IDF framework) runs V81b on the reference installation. The source is maintained privately.
 
 ## File layout
 
 Only the main file sits in `esphome/`, next to your `secrets.yaml`. Everything it includes is in the `thermia/` subfolder, which must be copied with it.
 
-`thermia_itec_v80b.yaml` is the entry point. It handles incoming bus pages, session state, transport replies and the guarded write dispatch. It includes four YAML packages and the headers listed below.
+`thermia_itec_v81b.yaml` is the entry point. It handles incoming bus pages, session state, transport replies and the guarded write dispatch. It includes five YAML packages and the headers listed below.
 
-| File in `thermia/` | Responsibility in V80b |
+| File in `thermia/` | Responsibility in V81b |
 | --- | --- |
+| `thermia_v81.yaml` | Publishes full defrost cycle status and phase durations. |
+| `thermia_v81.h` | Tracks lead-in, reverse operation and recovery from 0820 samples. |
 | `thermia_write_v60.yaml` | HA controls, write permission, request preparation and readback status. |
 | `thermia_lock.h` | Explains why a setting write would be refused from current session and bus state. |
 | `thermia_calendar.h` | Calendar page layout, snapshots and dated hot-water block transactions. |
